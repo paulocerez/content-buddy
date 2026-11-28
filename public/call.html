@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Content Buddy · Ideation call</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d0f12; --fg:#f4f4f5; --muted:#9a9ca3; --accent:#ffe14d; }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100dvh; background:var(--bg); color:var(--fg);
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; gap:28px; text-align:center; }
+    h1 { font-size:22px; margin:0; letter-spacing:-0.01em; }
+    p { margin:0; color:var(--muted); max-width:340px; }
+    .orb { width:168px; height:168px; border-radius:50%;
+      background: radial-gradient(circle at 35% 30%, #fff6b8, var(--accent) 45%, #c9a400 100%);
+      box-shadow: 0 0 0 0 rgba(255,225,77,.35); transition: transform .25s ease; }
+    .orb.listening { animation: breathe 2.4s ease-in-out infinite; }
+    .orb.speaking { animation: pulse .7s ease-in-out infinite; }
+    .orb.thinking { animation: breathe 1s ease-in-out infinite; opacity:.8; }
+    .orb.idle { filter: grayscale(.8); opacity:.5; }
+    @keyframes breathe { 50% { transform: scale(1.04); } }
+    @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,225,77,.45);} 50% { box-shadow:0 0 0 22px rgba(255,225,77,0);} }
+    button { appearance:none; border:0; border-radius:999px; padding:16px 30px; font-size:17px; font-weight:650; cursor:pointer; }
+    #start { background:var(--accent); color:#111; }
+    #end { background:#2a2d33; color:var(--fg); display:none; }
+    button:disabled { opacity:.5; cursor:default; }
+    #status { font-size:14px; min-height:20px; }
+    @media (prefers-reduced-motion: reduce) { .orb { animation:none !important; } }
+  </style>
+</head>
+<body>
+  <h1 id="title">Ideation call</h1>
+  <div class="orb idle" id="orb" aria-hidden="true"></div>
+  <p id="status">Tap start, allow your microphone, and talk like you would on the phone.</p>
+  <div>
+    <button id="start">Start call</button>
+    <button id="end">End call</button>
+  </div>
+  <script type="module">
+    import { Room, RoomEvent, Track } from 'https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.esm.mjs';
+
+    const token = location.pathname.split('/').filter(Boolean).pop();
+    const $ = (id) => document.getElementById(id);
+    const setStatus = (t) => ($('status').textContent = t);
+    const setOrb = (state) => ($('orb').className = `orb ${state}`);
+    let room;
+
+    $('start').addEventListener('click', async () => {
+      $('start').disabled = true;
+      setStatus('Connecting…');
+      try {
+        const res = await fetch(`/call/${token}/join`, { method: 'POST' });
+        if (!res.ok) throw new Error(res.status === 410 ? 'This link has expired. Ask Content Buddy for a new one on WhatsApp.' : 'Could not start the call.');
+        const { url, token: jwt, founderName, topic } = await res.json();
+        if (founderName) $('title').textContent = `Hey ${founderName.split(' ')[0]} 👋`;
+
+        room = new Room({ adaptiveStream: true, dynacast: true });
+        room.on(RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === Track.Kind.Audio) document.body.appendChild(track.attach());
+        });
+        room.on(RoomEvent.ParticipantAttributesChanged, (_changed, participant) => {
+          const state = participant.attributes?.['lk.agent.state'];
+          if (!state) return;
+          setOrb(state === 'speaking' ? 'speaking' : state === 'thinking' ? 'thinking' : 'listening');
+          setStatus(state === 'speaking' ? 'Buddy is talking…' : state === 'thinking' ? 'Thinking…' : 'Listening…');
+        });
+        room.on(RoomEvent.Disconnected, () => {
+          setOrb('idle');
+          setStatus('Call ended. Your recap and ideas are on their way to WhatsApp.');
+          $('end').style.display = 'none';
+        });
+
+        await room.connect(url, jwt);
+        await room.startAudio();
+        await room.localParticipant.setMicrophoneEnabled(true);
+        setOrb('listening');
+        setStatus(topic ? `Waiting for Buddy… Topic: ${topic}` : 'Waiting for Buddy to join…');
+        $('start').style.display = 'none';
+        $('end').style.display = 'inline-block';
+      } catch (e) {
+        setStatus(e.message || 'Something went wrong.');
+        $('start').disabled = false;
+      }
+    });
+
+    $('end').addEventListener('click', () => room?.disconnect());
+  </script>
+</body>
+</html>

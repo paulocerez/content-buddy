@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Content Buddy · Upload footage</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d0f12; --fg:#f4f4f5; --muted:#9a9ca3; --accent:#ffe14d; }
+    body { margin:0; min-height:100dvh; background:var(--bg); color:var(--fg);
+      font:16px/1.45 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px; text-align:center; }
+    h1 { font-size:22px; margin:0; }
+    p { margin:0; color:var(--muted); max-width:360px; }
+    label { background:var(--accent); color:#111; font-weight:650; border-radius:999px; padding:16px 28px; cursor:pointer; }
+    input { display:none; }
+    progress { width:min(320px, 80vw); height:10px; accent-color: var(--accent); display:none; }
+  </style>
+</head>
+<body>
+  <h1>Send footage to Content Buddy</h1>
+  <p id="status">Pick one or more videos. Original quality is kept, so long clips are fine.</p>
+  <label>Choose videos<input id="file" type="file" accept="video/*" multiple /></label>
+  <progress id="bar" max="100" value="0"></progress>
+  <script>
+    const token = location.pathname.split('/').filter(Boolean).pop();
+    const status = document.getElementById('status');
+    const bar = document.getElementById('bar');
+
+    function put(url, file, headers, onProgress) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', url);
+        xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+        for (const [k, v] of Object.entries(headers || {})) xhr.setRequestHeader(k, v);
+        xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+        xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`Upload failed (${xhr.status})`)));
+        xhr.onerror = () => reject(new Error('Network error'));
+        xhr.send(file);
+      });
+    }
+
+    document.getElementById('file').addEventListener('change', async (e) => {
+      const files = [...e.target.files];
+      bar.style.display = 'block';
+      try {
+        for (const [i, file] of files.entries()) {
+          status.textContent = `Uploading ${i + 1} of ${files.length}: ${file.name}`;
+          const meta = { mimeType: file.type || 'video/mp4', filename: file.name };
+          const t = await fetch(`/upload/${token}/target`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(meta) });
+          if (!t.ok) throw new Error((await t.json().catch(() => ({}))).error || 'Upload link expired.');
+          const target = await t.json();
+          await put(target.url, file, target.headers, (p) => (bar.value = Math.round(p * 100)));
+          const c = await fetch(`/upload/${token}/complete`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key: target.key, ...meta, sizeBytes: file.size }) });
+          if (!c.ok) throw new Error((await c.json().catch(() => ({}))).error || 'Could not process the video.');
+        }
+        status.textContent = 'Done! Head back to WhatsApp — Content Buddy has your footage.';
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
