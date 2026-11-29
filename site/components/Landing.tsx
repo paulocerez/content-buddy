@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { Doodle, Scribble, Sketch, SketchMascot } from './sketch';
+import { Doodle, PENCIL, Scribble, Sketch, SketchMascot } from './sketch';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -25,9 +25,9 @@ function Bubble({ msg, index, onCopy }: { msg: Msg; index: number; onCopy?: () =
       transition={{ duration: 0.35, ease }}
       className={`flex max-w-[88%] items-end gap-2 ${mine ? 'self-end' : 'self-start'}`}
     >
-      {!mine ? <SketchMascot className="mb-1 size-8 shrink-0" /> : null}
+      {!mine ? <SketchMascot className="mb-1 size-7 shrink-0" /> : null}
       <div className="flex flex-col gap-1">
-        <Sketch kind="box" seed={20 + index} radius={18} strokeWidth={2} className="px-4 py-2.5">
+        <Sketch kind="box" seed={20 + index} radius={18} strokeWidth={1.5} stroke={mine ? PENCIL : undefined} className="px-4 py-2.5">
           {msg.pending && !msg.text ? (
             <span className="inline-flex items-center gap-1 text-pencil">
               writing
@@ -112,12 +112,9 @@ function Demo() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center justify-between px-5 pt-4 pb-2 text-[13px] text-pencil sm:px-7">
-        <span>live demo · this is the real thing</span>
-        <span className="hidden sm:inline">in whatsapp it also does reels, threads &amp; scripts</span>
-      </div>
+      <div className="px-6 pt-5 pb-1 text-[13px] text-pencil sm:px-9">live demo · try it</div>
 
-      <ul ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-3 sm:px-7" aria-live="polite">
+      <ul ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-3 sm:px-9" aria-live="polite">
         {msgs.map((m, i) => (
           <Bubble
             key={m.id}
@@ -139,7 +136,7 @@ function Demo() {
             <motion.li exit={{ opacity: 0 }} className="flex flex-wrap gap-2 pl-10">
               {SUGGESTIONS.map((s, i) => (
                 <button key={s} onClick={() => void send(s)} className="text-left">
-                  <Sketch kind="pill" seed={40 + i} strokeWidth={1.6} className="px-3.5 py-1.5 text-[13px] transition-transform hover:-rotate-1">
+                  <Sketch kind="pill" seed={40 + i} strokeWidth={1.2} stroke={PENCIL} className="px-3.5 py-1.5 text-[13px] text-ink/80 transition-colors hover:text-ink">
                     {s}
                   </Sketch>
                 </button>
@@ -159,9 +156,9 @@ function Demo() {
           e.preventDefault();
           void send(input);
         }}
-        className="flex items-center gap-3 px-4 pt-2 pb-4 sm:px-6"
+        className="flex items-center gap-3 px-5 pt-2 pb-5 sm:px-8"
       >
-        <Sketch kind="box" seed={60} radius={20} strokeWidth={2} className="min-w-0 flex-1" innerClassName="relative flex">
+        <Sketch kind="box" seed={60} radius={20} strokeWidth={1.5} className="min-w-0 flex-1" innerClassName="relative flex">
           <label htmlFor="ramble" className="sr-only">
             Tell buddy what happened
           </label>
@@ -175,7 +172,7 @@ function Demo() {
           />
         </Sketch>
         <button type="submit" disabled={busy || !input.trim()} className="shrink-0 disabled:opacity-40" aria-label="Send">
-          <Sketch kind="pill" seed={61} strokeWidth={2.2} className="px-4 py-2.5 font-marker text-xl">
+          <Sketch kind="pill" seed={61} strokeWidth={1.5} className="px-4 py-2.5 font-marker text-xl">
             send →
           </Sketch>
         </button>
@@ -207,17 +204,17 @@ function WhatsAppGlyph({ className = '' }: { className?: string }) {
 function StartButton({ link }: { link: string }) {
   return (
     <div className="flex items-center gap-4">
-      <Doodle kind="arrow-right" className="hidden h-9 w-20 -rotate-6 sm:block" />
+      <Doodle kind="arrow-right" className="hidden h-7 w-16 -rotate-6 sm:block" />
       <div className="flex flex-col items-center gap-1">
         <motion.a href={link} target="_blank" rel="noopener noreferrer" whileHover={{ rotate: -1.5, scale: 1.03 }} whileTap={{ scale: 0.97 }}>
           <Sketch
             kind="pill"
             seed={80}
-            strokeWidth={3}
+            strokeWidth={2.2}
             innerClassName="relative flex items-center gap-2.5"
-            className="px-7 py-3 font-marker text-[1.75rem] leading-none"
+            className="px-6 py-2.5 font-marker text-[1.6rem] leading-none"
           >
-            <WhatsAppGlyph className="size-7" />
+            <WhatsAppGlyph className="size-6" />
             start on whatsapp
           </Sketch>
         </motion.a>
@@ -271,7 +268,7 @@ function Waitlist() {
           <input name="company" type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         </Sketch>
         <button type="submit" disabled={status === 'sending' || status === 'done'}>
-          <Sketch kind="pill" seed={91} strokeWidth={3} className="px-5 py-2 font-marker text-2xl">
+          <Sketch kind="pill" seed={91} strokeWidth={2.2} className="px-5 py-2 font-marker text-2xl">
             {status === 'done' ? 'done ✓' : 'join'}
           </Sketch>
         </button>
@@ -290,10 +287,10 @@ export function Landing({ whatsappLink }: { whatsappLink: string | null }) {
     <div className="flex h-dvh flex-col overflow-hidden bg-paper">
       <header className="flex items-center justify-between px-5 pt-4 sm:px-8">
         <span className="flex items-center gap-2 font-marker text-2xl">
-          <SketchMascot className="size-9" />
+          <SketchMascot className="size-8" />
           content buddy
         </span>
-        <Sketch kind="circle" seed={9} strokeWidth={1.8} className="px-3 py-1 text-[13px]">
+        <Sketch kind="circle" seed={9} strokeWidth={1.2} stroke={PENCIL} className="px-3 py-1 text-[13px] text-pencil">
           now in beta
         </Sketch>
       </header>
@@ -305,19 +302,19 @@ export function Landing({ whatsappLink }: { whatsappLink: string | null }) {
           transition={{ duration: 0.5, ease }}
           className="flex flex-col items-center text-center"
         >
-          <h1 className="font-marker text-[clamp(2.8rem,min(8vw,10dvh),5.5rem)] leading-[0.95]">
+          <h1 className="font-marker text-[clamp(2.5rem,min(6.5vw,8.5dvh),4.5rem)] leading-[0.95]">
             ramble in.{' '}
             <span className="relative inline-block">
               post out.
-              <Scribble className="absolute -bottom-2 left-0 h-3 w-full" />
+              <Scribble className="absolute -bottom-1.5 left-0 h-2.5 w-full" />
             </span>
           </h1>
-          <p className="mt-3 max-w-xl text-[16px] text-pencil sm:text-lg">
+          <p className="mt-3 max-w-lg text-[15px] text-pencil sm:text-[17px]">
             content buddy lives in your whatsapp and turns voice notes and messy thoughts into posts. try it ↓
           </p>
         </motion.div>
 
-        <Sketch kind="frame" seed={5} strokeWidth={3} className="min-h-0 w-full max-w-3xl flex-1" innerClassName="relative block h-full">
+        <Sketch kind="frame" seed={5} strokeWidth={2.2} single={false} className="min-h-0 w-full max-w-3xl flex-1" innerClassName="relative block h-full">
           <Demo />
         </Sketch>
 

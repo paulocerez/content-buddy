@@ -6,11 +6,12 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 /** Black-marker look shared by every hand-drawn shape. */
 const INK = '#141414';
+export const PENCIL = '#a3a3a3';
 const marker: Options = {
   stroke: INK,
-  strokeWidth: 2.4,
-  roughness: 1.15,
-  bowing: 1.4,
+  strokeWidth: 1.8,
+  roughness: 0.8,
+  bowing: 1,
   preserveVertices: false,
 };
 
@@ -110,6 +111,8 @@ export function Sketch({
   fill,
   as: Tag = 'div',
   innerClassName = 'relative block',
+  stroke,
+  single = true,
 }: {
   kind?: SketchKind;
   seed?: number;
@@ -120,6 +123,10 @@ export function Sketch({
   fill?: string;
   as?: 'div' | 'span' | 'li';
   innerClassName?: string;
+  /** Line colour (defaults to marker black). */
+  stroke?: string;
+  /** Draw each line once instead of the double sketch stroke. */
+  single?: boolean;
 }) {
   const [ref, size] = useSize<HTMLDivElement>();
 
@@ -129,16 +136,18 @@ export function Sketch({
     const opts: Options = {
       ...marker,
       seed,
+      stroke: stroke ?? INK,
+      disableMultiStroke: single,
       strokeWidth: strokeWidth ?? marker.strokeWidth,
       ...(fill ? { fill, fillStyle: 'solid' } : {}),
     };
     if (kind === 'frame') {
       const pts = wobblyOutline(w, h, seed, Math.min(14, Math.max(6, Math.min(w, h) * 0.025)));
-      return [gen.curve([...pts, pts[0]!, pts[1]!], { ...opts, roughness: 0.9 })];
+      return [gen.curve([...pts, pts[0]!, pts[1]!], { ...opts, roughness: 0.7 })];
     }
-    if (kind === 'circle') return [gen.ellipse(w / 2, h / 2, w + 10, h + 6, { ...opts, roughness: 1.6 })];
+    if (kind === 'circle') return [gen.ellipse(w / 2, h / 2, w + 10, h + 6, { ...opts, roughness: 1.1 })];
     return [gen.path(roundedRect(w, h, kind === 'pill' ? h / 2 : radius), opts)];
-  }, [size, kind, seed, strokeWidth, radius, fill]);
+  }, [size, kind, seed, strokeWidth, radius, fill, stroke, single]);
 
   return (
     <Tag ref={ref as never} className={`relative ${className}`}>
@@ -160,7 +169,7 @@ export function Scribble({ seed = 3, className = '' }: { seed?: number; classNam
     const pts: Pt[] = [];
     const steps = 6;
     for (let i = 0; i <= steps; i++) pts.push([(w * i) / steps, h * 0.5 + (r() - 0.5) * h * 0.7]);
-    return [gen.curve(pts, { ...marker, seed, strokeWidth: 2.6, roughness: 1.4 })];
+    return [gen.curve(pts, { ...marker, seed, strokeWidth: 1.8, roughness: 1, disableMultiStroke: true })];
   }, [size, seed]);
   return (
     <span ref={ref} className={`pointer-events-none block ${className}`} aria-hidden="true">
@@ -174,7 +183,7 @@ export function Scribble({ seed = 3, className = '' }: { seed?: number; classNam
 /** Hand-drawn curvy arrow, pointing right then down-ish. */
 export function Doodle({ kind, className = '' }: { kind: 'arrow-down' | 'arrow-right'; className?: string }) {
   const drawables = useMemo(() => {
-    const o: Options = { ...marker, seed: kind === 'arrow-down' ? 11 : 12, strokeWidth: 2.2 };
+    const o: Options = { ...marker, seed: kind === 'arrow-down' ? 11 : 12, strokeWidth: 1.6, disableMultiStroke: true };
     if (kind === 'arrow-down')
       return [
         gen.curve([[10, 6], [40, 10], [58, 30], [52, 62]], o),
@@ -195,7 +204,7 @@ export function Doodle({ kind, className = '' }: { kind: 'arrow-down' | 'arrow-r
 /** Buddy, sketched: a speech bubble with a face. */
 export function SketchMascot({ className = 'size-9' }: { className?: string }) {
   const drawables = useMemo(() => {
-    const o: Options = { ...marker, seed: 7, strokeWidth: 2.6, roughness: 0.9 };
+    const o: Options = { ...marker, seed: 7, strokeWidth: 2.2, roughness: 0.7, disableMultiStroke: true };
     return [
       gen.path(
         'M32 5c15 0 27 10.5 27 24.5S47 54 32 54c-3 0-6-.4-8.8-1.2L11 58l3.3-10.2C8.7 43.3 5 36.8 5 29.5 5 15.5 17 5 32 5Z',
