@@ -20,6 +20,7 @@ LiveKit Cloud ◀──dispatch── voice agent process (Deepgram STT → Clau
 ```
 
 Three processes from one codebase: `src/server.ts`, `src/worker.ts`, `src/voice/agent.ts`.
+The public landing page is a separate Next.js app in [`site/`](site/README.md).
 
 | Area                                      | Where                                                       |
 | ----------------------------------------- | ----------------------------------------------------------- |

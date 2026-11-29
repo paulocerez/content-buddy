@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 import prettier from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'drizzle', 'node_modules', '.context', 'public'] },
+  { ignores: ['dist', 'drizzle', 'node_modules', '.context', 'public', 'site'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   prettier,

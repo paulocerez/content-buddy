@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #fff8ec;
+  --color-paper: #fffdf8;
+  --color-ink: #14110f;
+  --color-ink-soft: #4a4540;
+  --color-sun: #ffe14d;
+  --color-sun-deep: #ffc928;
+  --color-leaf: #25d366;
+  --color-leaf-deep: #128c4a;
+  --color-bubble: #dcf8c6;
+  --color-chat: #efe6d8;
+  --color-bubblegum: #ff7ab6;
+  --color-lilac: #b9a7ff;
+  --color-sky: #8fd3ff;
+  --color-tangerine: #ff8a3d;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-hard: 4px 4px 0 0 var(--color-ink);
+  --shadow-hard-lg: 8px 8px 0 0 var(--color-ink);
+  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-6deg);
+    }
+    50% {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-cream);
+    overflow-x: clip;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-sun);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@utility sticker {
+  border: 2px solid var(--color-ink);
+  border-radius: 1.75rem;
+  box-shadow: var(--shadow-hard);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 96;
+  letter-spacing: -0.03em;
+}
+
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklab, var(--color-ink) 14%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+@utility chat-wallpaper {
+  background-color: var(--color-chat);
+  background-image:
+    radial-gradient(color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px, 18px 18px;
+  background-position: 0 0, 9px 9px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
