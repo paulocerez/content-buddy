@@ -2,9 +2,10 @@
 
 @theme {
   --color-sun: #ffe14d;
-  --color-sun-deep: #f5d01f;
+  --color-sun-deep: #f5c400;
   --color-ink: #0a0a0a;
-  --color-ink-soft: #3d3a2a;
+  --color-muted: #8a8a8a;
+  --color-line: #ececec;
   --color-paper: #ffffff;
   --color-leaf: #25d366;
 
@@ -12,7 +13,7 @@
   --font-serif: var(--font-serif), 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --shadow-bubble: 0 1px 0 rgb(10 10 10 / 0.08), 0 10px 24px -14px rgb(10 10 10 / 0.35);
+  --shadow-card: 0 1px 2px rgb(10 10 10 / 0.04), 0 12px 32px -16px rgb(10 10 10 / 0.18);
 }
 
 @layer base {
@@ -21,26 +22,32 @@
     height: 100%;
   }
   body {
-    background: var(--color-sun);
+    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
     overflow: hidden;
     -webkit-font-smoothing: antialiased;
   }
   ::selection {
-    background: var(--color-ink);
-    color: var(--color-sun);
+    background: var(--color-sun);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 2px solid var(--color-ink);
     outline-offset: 3px;
-    border-radius: 8px;
+    border-radius: 999px;
   }
 }
 
-/* Subtle paper grain so the yellow doesn't feel flat. */
-@utility grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+/* Signal-yellow pill button with a soft glossy highlight. */
+@utility btn-sun {
+  background: linear-gradient(180deg, #ffeb85 0%, #ffe14d 48%, #ffd92b 100%);
+  border: 1px solid rgb(10 10 10 / 0.12);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    0 1px 2px rgb(10 10 10 / 0.08),
+    0 10px 24px -10px rgb(245 196 0 / 0.75);
+  color: var(--color-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,14 +57,5 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
   }
 }
