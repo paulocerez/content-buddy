@@ -27,7 +27,8 @@ import { getBrandProfile, getFounder, listMemories } from '../founders/repositor
 import { errMsg, logger } from '../logger.js';
 import { enqueue, QUEUE } from '../queues/index.js';
 import { voiceInstructions } from './prompt.js';
-import { getVoiceSession, updateVoiceSession } from './sessions.js';
+import { startReadinessHeartbeat } from './machine.js';
+import { getVoiceSession, hasRecentVoiceActivity, updateVoiceSession } from './sessions.js';
 
 export default defineAgent({
   prewarm: async (proc: JobProcess) => {
@@ -138,7 +139,33 @@ export default defineAgent({
   },
 });
 
+/** Stop the (on-demand) voice machine after this long without calls or new call links. */
+const VOICE_IDLE_SHUTDOWN_MS = 10 * 60_000;
+
+function scheduleIdleShutdown(stopHeartbeat: () => void) {
+  const startedAt = Date.now();
+  const timer = setInterval(async () => {
+    if (Date.now() - startedAt < VOICE_IDLE_SHUTDOWN_MS) return;
+    try {
+      if (await hasRecentVoiceActivity(VOICE_IDLE_SHUTDOWN_MS)) return;
+    } catch (error) {
+      logger.warn({ err: errMsg(error) }, '[voice] idle check failed');
+      return;
+    }
+    logger.info('[voice] idle, shutting down (machine will stop until the next call)');
+    clearInterval(timer);
+    stopHeartbeat();
+    // Exit 0 so Fly's on-failure restart policy leaves the machine stopped.
+    setTimeout(() => process.exit(0), 1_000);
+  }, 60_000);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  // Give the worker a moment to register with LiveKit before advertising readiness.
+  setTimeout(() => {
+    const stopHeartbeat = startReadinessHeartbeat();
+    if (env.NODE_ENV === 'production') scheduleIdleShutdown(stopHeartbeat);
+  }, 5_000);
   cli.runApp(
     new ServerOptions({ agent: fileURLToPath(import.meta.url), agentName: env.LIVEKIT_AGENT_NAME }),
   );

@@ -19,6 +19,7 @@ import {
 import { createUploadLink } from '../uploads/service.js';
 import { deliverPreview } from '../video/pipeline.js';
 import { approveVideoJob, getVideoJob, reviseVideoJob, startVideoJob } from '../video/service.js';
+import { ensureVoiceAgent } from '../voice/machine.js';
 import { createVoiceSession } from '../voice/sessions.js';
 import { sendButtons, sendCtaUrl } from '../whatsapp/outbound.js';
 
@@ -375,6 +376,7 @@ export function buildTools(ctx: ToolContext) {
       }),
       run: async (i) => {
         const { url } = await createVoiceSession(founderId, i.topic);
+        void ensureVoiceAgent(); // warm up the voice machine while the founder opens the link
         await sendCtaUrl(ctx.founder, i.message, 'Start call', url, { sentBy: 'agent' });
         ctx.delivered = true;
         return 'Call link sent.';

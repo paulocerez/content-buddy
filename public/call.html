@@ -50,7 +50,18 @@
       $('start').disabled = true;
       setStatus('Connecting…');
       try {
-        const res = await fetch(`/call/${token}/join`, { method: 'POST' });
+        // The voice agent sleeps when idle; the server answers 202 while it boots.
+        let res;
+        const startedWaiting = Date.now();
+        for (;;) {
+          res = await fetch(`/call/${token}/join`, { method: 'POST' });
+          if (res.status !== 202) break;
+          if (Date.now() - startedWaiting > 120_000) throw new Error('Buddy is taking too long to wake up. Please try again in a minute.');
+          const secs = Math.round((Date.now() - startedWaiting) / 1000);
+          setOrb('thinking');
+          setStatus(`Waking up Buddy… this takes about 20–40 seconds (${secs}s)`);
+          await new Promise((r) => setTimeout(r, 2000));
+        }
         if (!res.ok) throw new Error(res.status === 410 ? 'This link has expired. Ask Content Buddy for a new one on WhatsApp.' : 'Could not start the call.');
         const { url, token: jwt, founderName, topic } = await res.json();
         if (founderName) $('title').textContent = `Hey ${founderName.split(' ')[0]} 👋`;

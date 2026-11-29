@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNotNull, isNull, or } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { voiceSessions } from '../db/schema/index.js';
 import { env } from '../env.js';
@@ -45,4 +45,25 @@ export async function updateVoiceSession(
   patch: Partial<typeof voiceSessions.$inferInsert>,
 ) {
   await db.update(voiceSessions).set(patch).where(eq(voiceSessions.id, id));
+}
+
+/**
+ * True while a call is running or could start soon: a link was sent or a call ended
+ * within `windowMs`, or a joined call hasn't ended (capped at 2h for stale rows).
+ */
+export async function hasRecentVoiceActivity(windowMs: number, now = Date.now()): Promise<boolean> {
+  const recent = new Date(now - windowMs);
+  const row = await db.query.voiceSessions.findFirst({
+    columns: { id: true },
+    where: or(
+      gt(voiceSessions.createdAt, recent),
+      gt(voiceSessions.endedAt, recent),
+      and(
+        isNotNull(voiceSessions.joinedAt),
+        isNull(voiceSessions.endedAt),
+        gt(voiceSessions.joinedAt, new Date(now - 2 * 3600_000)),
+      ),
+    ),
+  });
+  return Boolean(row);
 }

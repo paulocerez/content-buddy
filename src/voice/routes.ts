@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk';
 import { env, requireEnv } from '../env.js';
 import { getFounder } from '../founders/repository.js';
+import { ensureVoiceAgent } from './machine.js';
 import { findJoinableSession, updateVoiceSession } from './sessions.js';
 
 export const voiceRouter = Router();
@@ -29,6 +30,11 @@ voiceRouter.post('/call/:token/join', async (req, res) => {
   }
   const founder = await getFounder(session.founderId);
   if (!founder) return res.sendStatus(404);
+
+  // The voice machine is stopped when idle; boot it and let the page poll until it's ready.
+  if ((await ensureVoiceAgent()) === 'starting') {
+    return res.status(202).json({ status: 'starting', founderName: founder.name });
+  }
 
   const at = new AccessToken(requireEnv('LIVEKIT_API_KEY'), requireEnv('LIVEKIT_API_SECRET'), {
     identity: `founder-${founder.id}`,

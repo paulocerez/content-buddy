@@ -49,7 +49,14 @@ primary_region = 'fra'
   memory = '2gb'
   processes = ['worker']
 
+# On-demand: the web app starts this machine when a call is requested (FLY_API_TOKEN);
+# the agent exits after 10 idle minutes and the on-failure policy keeps it stopped.
 [[vm]]
-  size = 'shared-cpu-2x'
-  memory = '2gb'
+  size = 'shared-cpu-1x'
+  memory = '1gb'
+  processes = ['voice']
+
+[[restart]]
+  policy = 'on-failure'
+  retries = 5
   processes = ['voice']

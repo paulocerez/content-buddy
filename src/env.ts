@@ -55,6 +55,10 @@ const schema = z.object({
   /** Low-latency multilingual model suited to live calls. */
   ELEVENLABS_MODEL: z.string().default('eleven_flash_v2_5'),
 
+  // Fly: lets the web app start the on-demand voice machine. FLY_APP_NAME is set by Fly.
+  FLY_API_TOKEN: z.string().optional(),
+  FLY_APP_NAME: z.string().optional(),
+
   // Binaries
   FFMPEG_PATH: z.string().default('ffmpeg'),
   FFPROBE_PATH: z.string().default('ffprobe'),
