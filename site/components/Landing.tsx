@@ -1,9 +1,10 @@
 'use client';
 
-import { ArrowUp, Check, CheckCheck, Play } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Check, CheckCheck, Play } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { loop, outputs, ticker, type Msg } from '@/lib/demo-content';
+import { startMessage } from '@/lib/whatsapp';
 import { Phone } from './Phone';
 import { Mascot } from './ui';
 import { Waveform } from './Waveform';
@@ -249,6 +250,52 @@ function Compose({ onJoined }: { onJoined: (email: string) => void }) {
   );
 }
 
+/* -------------------------------------------------------------- whatsapp */
+
+export type WhatsApp = { link: string; qr: string };
+
+function WhatsAppGlyph({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z" />
+    </svg>
+  );
+}
+
+function StartOnWhatsApp({ whatsapp, onStart }: { whatsapp: WhatsApp; onStart: () => void }) {
+  return (
+    <div className="flex items-center gap-6">
+      <div className="flex flex-col gap-3">
+        <motion.a
+          href={whatsapp.link}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onStart}
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="group inline-flex items-center gap-3 self-start rounded-full bg-ink py-2 pr-2 pl-5 text-[17px] font-semibold text-paper shadow-[0_24px_48px_-20px_rgba(10,10,10,.6)]"
+        >
+          <WhatsAppGlyph className="size-6 text-leaf" />
+          start on whatsapp
+          <span className="grid size-10 place-items-center rounded-full bg-sun text-ink transition-transform group-hover:rotate-45">
+            <ArrowUpRight className="size-5" strokeWidth={2.75} />
+          </span>
+        </motion.a>
+        <p className="pl-5 text-[13px] text-ink/60">free during the beta · onboarding takes 5 minutes · no app to install</p>
+      </div>
+      <div className="hidden items-center gap-3 xl:flex">
+        <div
+          className="size-[88px] rounded-2xl bg-paper p-2.5 shadow-[0_12px_30px_-16px_rgba(10,10,10,.5)] [&_svg]:size-full"
+          dangerouslySetInnerHTML={{ __html: whatsapp.qr }}
+          role="img"
+          aria-label="QR code that opens Content Buddy in WhatsApp"
+        />
+        <span className="max-w-[90px] text-[12px] leading-snug text-ink/60">or scan to start on your phone</span>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------- ticker */
 
 function Ticker() {
@@ -269,17 +316,28 @@ function Ticker() {
 
 /* --------------------------------------------------------------------- page */
 
-export function Landing() {
+export function Landing({ whatsapp }: { whatsapp: WhatsApp | null }) {
   const [joined, setJoined] = useState<string | null>(null);
-  const { shown, typing } = useLoop(!!joined);
+  const [started, setStarted] = useState(false);
+  const { shown, typing } = useLoop(!!joined || started);
 
-  const extra: Msg[] = joined
+  const extra: Msg[] = started
+    ? [
+        { id: 's1', from: 'me', kind: 'text', text: startMessage },
+        { id: 's2', from: 'buddy', kind: 'text', text: 'hey! let’s get you set up. what do you make, and who is it for?' },
+      ]
+    : joined
     ? [
         { id: 'j1', from: 'me', kind: 'text', text: joined },
         { id: 'j2', from: 'buddy', kind: 'text', text: 'you’re on the list! i’ll message you on whatsapp when your spot opens.' },
       ]
     : [];
   const messages = [...shown, ...extra];
+  const cta = whatsapp ? (
+    <StartOnWhatsApp whatsapp={whatsapp} onStart={() => setStarted(true)} />
+  ) : (
+    <Compose onJoined={setJoined} />
+  );
 
   return (
     <div className="grain relative flex h-dvh flex-col overflow-hidden">
@@ -293,7 +351,7 @@ export function Landing() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-sun opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-sun" />
           </span>
-          invite-only beta
+          now in beta
         </span>
       </header>
 
@@ -310,7 +368,7 @@ export function Landing() {
             content buddy turns your voice notes and raw clips into posts and reels, right inside whatsapp.
           </p>
           <div className="hidden lg:block">
-            <Compose onJoined={setJoined} />
+            {cta}
           </div>
         </section>
 
@@ -336,9 +394,7 @@ export function Landing() {
           </Phone>
         </section>
 
-        <div className="lg:hidden">
-          <Compose onJoined={setJoined} />
-        </div>
+        <div className="lg:hidden">{cta}</div>
       </main>
 
       <Ticker />

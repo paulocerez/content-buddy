@@ -41,5 +41,5 @@ export const ticker = [
   'check-ins on your schedule',
   'lives in whatsapp',
   'only sees what you send it',
-  'invite-only beta',
+  'free during the beta',
 ];
