@@ -1,44 +1,64 @@
 'use client';
 
-import { useMotionValueEvent, useScroll } from 'motion/react';
-import { useState } from 'react';
+import { BatteryMedium, Signal, Wifi } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { Mascot } from './ui';
 
 const links = [
-  { href: '#what', label: 'Product' },
-  { href: '#how', label: 'How it works' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#features', label: 'features' },
+  { href: '#notes', label: 'why' },
+  { href: '#join', label: 'early access' },
+  { href: '#faq', label: 'faq' },
 ];
 
-export function Nav() {
-  const { scrollY } = useScroll();
-  const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > 12));
+function useClock() {
+  const [now, setNow] = useState('');
+  useEffect(() => {
+    const fmt = () =>
+      new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP]M)/, ' $1');
+    const first = setTimeout(() => setNow(fmt()), 0);
+    const t = setInterval(() => setNow(fmt()), 15_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, []);
+  return now;
+}
 
+export function Nav() {
+  const time = useClock();
   return (
-    <header
-      className={`sticky top-0 z-50 border-b transition-colors duration-300 ${
-        scrolled ? 'border-line bg-cream/80 backdrop-blur-xl' : 'border-transparent'
-      }`}
-    >
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
-        <a href="#top" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
-          <Mascot className="size-7" />
-          Content Buddy
-        </a>
-        <div className="hidden items-center gap-8 md:flex">
-          {links.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-ink-soft transition-colors hover:text-ink">
-              {l.label}
-            </a>
-          ))}
+    <header className="sticky top-0 z-50 border-b border-black/[0.06] bg-cream/80 backdrop-blur-xl">
+      <nav className="relative flex h-[52px] items-center justify-between px-4 sm:px-6" aria-label="Main">
+        <div className="flex items-center gap-5 text-[15px]">
+          <a href="#top" className="font-medium">
+            content buddy
+          </a>
+          <div className="hidden items-center gap-4 text-ink-soft md:flex">
+            {links.map((l) => (
+              <a key={l.href} href={l.href} className="transition-colors hover:text-ink">
+                {l.label}
+              </a>
+            ))}
+          </div>
         </div>
-        <a
-          href="#join"
-          className="rounded-full bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85"
-        >
-          Join the waitlist
+
+        <a href="#top" className="absolute left-1/2 -translate-x-1/2" aria-label="Content Buddy home">
+          <Mascot className="size-7" />
         </a>
+
+        <div className="flex items-center gap-4 text-[15px]">
+          <div className="hidden items-center gap-3.5 text-muted sm:flex" aria-hidden="true">
+            <Signal className="size-4" strokeWidth={2} />
+            <Wifi className="size-4" strokeWidth={2} />
+            <BatteryMedium className="size-5" strokeWidth={1.75} />
+            <span className="min-w-[64px] tabular-nums">{time}</span>
+          </div>
+          <a href="#join" className="font-medium text-link hover:underline">
+            get early access
+          </a>
+        </div>
       </nav>
     </header>
   );

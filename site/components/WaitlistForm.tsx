@@ -58,8 +58,8 @@ export function WaitlistForm({
               <Check className="size-4" strokeWidth={3} />
             </span>
             <span className={dark ? 'text-paper' : ''}>
-              <span className="font-medium">You’re on the list.</span>{' '}
-              <span className={hint}>We’ll message you when your spot opens.</span>
+              <span className="font-medium">you’re on the list.</span>{' '}
+              <span className={hint}>we’ll message you when your spot opens.</span>
             </span>
           </motion.div>
         ) : (
@@ -74,7 +74,7 @@ export function WaitlistForm({
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="Your email"
+                placeholder="you@email.com"
                 className={`min-w-0 flex-1 bg-transparent px-4 py-2 text-[15px] outline-none ${
                   dark ? 'text-paper placeholder:text-paper/40' : 'placeholder:text-ink/40'
                 }`}
@@ -84,11 +84,9 @@ export function WaitlistForm({
               <button
                 type="submit"
                 disabled={state.kind === 'loading'}
-                className={`group flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap transition-opacity hover:opacity-90 disabled:opacity-60 ${
-                  dark ? 'bg-sun text-ink' : 'bg-ink text-paper'
-                }`}
+                className={`group flex shrink-0 cursor-pointer items-center gap-1.5 aqua aqua-green px-5 py-2.5 text-sm font-medium whitespace-nowrap disabled:opacity-60`}
               >
-                {state.kind === 'loading' ? 'Joining…' : 'Get early access'}
+                {state.kind === 'loading' ? 'joining…' : 'join the waitlist'}
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
               </button>
             </div>
@@ -96,7 +94,7 @@ export function WaitlistForm({
               className={`px-4 text-[13px] ${state.kind === 'error' ? 'font-medium text-[#d93036]' : hint}`}
               role={state.kind === 'error' ? 'alert' : undefined}
             >
-              {state.kind === 'error' ? state.message : 'Free during the beta. We’ll only email you about your invite.'}
+              {state.kind === 'error' ? state.message : 'free during the beta. we’ll only email you about your invite.'}
             </p>
           </motion.form>
         )}

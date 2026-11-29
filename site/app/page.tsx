@@ -1,13 +1,11 @@
+import { EarlyAccess } from '@/components/EarlyAccess';
 import { Faq } from '@/components/Faq';
-import { FinalCta } from '@/components/FinalCta';
+import { Features } from '@/components/Features';
 import { Footer } from '@/components/Footer';
-import { FormatMarquee } from '@/components/FormatMarquee';
 import { Hero } from '@/components/Hero';
-import { HowItWorks } from '@/components/HowItWorks';
 import { Nav } from '@/components/Nav';
+import { Notes } from '@/components/Notes';
 import { Personas } from '@/components/Personas';
-import { Showcase } from '@/components/Showcase';
-import { WeekTimeline } from '@/components/WeekTimeline';
 
 export default function Home() {
   return (
@@ -15,13 +13,11 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <FormatMarquee />
-        <Showcase />
-        <HowItWorks />
-        <WeekTimeline />
+        <Features />
+        <Notes />
         <Personas />
+        <EarlyAccess />
         <Faq />
-        <FinalCta />
       </main>
       <Footer />
     </>

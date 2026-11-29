@@ -1,18 +1,19 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-cream: #faf9f6;
+  --color-cream: #f5f5f5;
   --color-paper: #ffffff;
-  --color-ink: #0f0f0e;
-  --color-ink-soft: #5f5d58;
-  --color-line: #e8e6e1;
+  --color-ink: #0a0a0a;
+  --color-ink-soft: #6b6b6b;
+  --color-muted: #9a9a9a;
+  --color-line: #e3e3e3;
   --color-sun: #ffe14d;
   --color-leaf: #25d366;
   --color-leaf-deep: #128c4a;
+  --color-link: #0b7a3e;
   --color-bubble: #dcf8c6;
   --color-chat: #efeae2;
 
-  /* Soft tints for icon chips and accents. */
   --color-tint-yellow: #fff6cc;
   --color-tint-pink: #fbe7ef;
   --color-tint-blue: #e3f0fb;
@@ -20,14 +21,17 @@
   --color-tint-violet: #ece8fd;
   --color-tint-orange: #fdeadb;
 
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-inter), -apple-system, system-ui, sans-serif;
+  --font-sans: var(--font-inter), -apple-system, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-hand: var(--font-caveat), cursive;
+  --font-pixel: var(--font-silkscreen), monospace;
 
-  --shadow-soft: 0 1px 2px rgb(15 15 14 / 0.04), 0 8px 24px -12px rgb(15 15 14 / 0.12);
-  --shadow-lift: 0 1px 2px rgb(15 15 14 / 0.05), 0 24px 48px -20px rgb(15 15 14 / 0.25);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.14);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.3);
+  --shadow-window: 0 0 0 1px rgb(0 0 0 / 0.12), 0 2px 4px rgb(0 0 0 / 0.06), 0 18px 40px -16px rgb(0 0 0 / 0.35);
 
-  --animate-marquee: marquee 48s linear infinite;
+  --animate-marquee: marquee 40s linear infinite;
 }
 
 @keyframes marquee {
@@ -50,14 +54,13 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
   ::selection {
     background: var(--color-sun);
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--color-leaf-deep);
     outline-offset: 3px;
     border-radius: 6px;
   }
@@ -66,24 +69,54 @@
 @utility card {
   background: var(--color-paper);
   border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   box-shadow: var(--shadow-soft);
 }
 
 @utility font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
 }
 
-@utility bg-grid {
-  background-image:
-    linear-gradient(to right, color-mix(in oklab, var(--color-ink) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 6%, transparent) 1px, transparent 1px);
-  background-size: 56px 56px;
+/* Desktop-style dotted canvas. */
+@utility bg-desk {
+  background-image: radial-gradient(rgb(0 0 0 / 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 @utility chat-wallpaper {
   background-color: var(--color-chat);
+}
+
+/* Glossy Aqua-style pill buttons. */
+@utility aqua {
+  position: relative;
+  border-radius: 999px;
+  border: 1px solid rgb(0 0 0 / 0.22);
+  background: linear-gradient(180deg, #fdfdfd 0%, #ececec 50%, #e2e2e2 51%, #f3f3f3 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(0 0 0 / 0.15),
+    0 4px 10px -4px rgb(0 0 0 / 0.2);
+  color: var(--color-ink);
+  transition: filter 0.15s, transform 0.15s;
+  &:hover {
+    filter: brightness(1.03);
+  }
+  &:active {
+    transform: translateY(1px);
+  }
+}
+
+@utility aqua-green {
+  border-color: #0c6b34;
+  background: linear-gradient(180deg, #8ef0b0 0%, #3ad276 45%, #1fb85e 52%, #34d07a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -2px 6px rgb(255 255 255 / 0.35),
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 6px 14px -6px rgb(18 140 74 / 0.6);
+  color: #052e16;
 }
 
 @media (prefers-reduced-motion: reduce) {
