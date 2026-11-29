@@ -62,7 +62,30 @@ export async function loadMessages(conversationId: string): Promise<BetaMessageP
     .from(agentMessages)
     .where(eq(agentMessages.conversationId, conversationId))
     .orderBy(asc(agentMessages.seq));
-  return rows.map((r) => r.content as BetaMessageParam);
+  return sanitizeMessages(rows.map((r) => r.content as BetaMessageParam));
+}
+
+const isThinking = (b: { type: string }) => b.type === 'thinking' || b.type === 'redacted_thinking';
+
+/**
+ * The API rejects whitespace-only text blocks, but the model sometimes ends a turn with
+ * " " (e.g. after a tool already delivered the message). Drop such blocks, and drop any
+ * message left with nothing but thinking. Applied on write and on read, so histories
+ * stored before this fix are repaired too.
+ */
+export function sanitizeMessages(messages: BetaMessageParam[]): BetaMessageParam[] {
+  const out: BetaMessageParam[] = [];
+  for (const m of messages) {
+    const original = m.content;
+    if (!Array.isArray(original)) {
+      if (typeof original !== 'string' || original.trim()) out.push(m);
+      continue;
+    }
+    const content = original.filter((b) => !(b.type === 'text' && !b.text.trim()));
+    if (!content.some((b) => !isThinking(b))) continue;
+    out.push(content.length === original.length ? m : ({ ...m, content } as BetaMessageParam));
+  }
+  return out;
 }
 
 export async function appendMessages(
@@ -71,6 +94,7 @@ export async function appendMessages(
   messages: BetaMessageParam[],
   channel = 'whatsapp',
 ) {
+  messages = sanitizeMessages(messages);
   if (messages.length === 0) return;
   await db
     .insert(agentMessages)
