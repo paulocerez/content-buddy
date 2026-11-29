@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { anthropic } from '../agent/client.js';
 import { createIdea, listIdeas } from '../content/repository.js';
 import { env } from '../env.js';
-import { getFounder } from '../founders/repository.js';
+import { getBrandProfile, getFounder } from '../founders/repository.js';
 import { logger } from '../logger.js';
 import { sendTextOrTemplate } from '../whatsapp/outbound.js';
 import { getVoiceSession, updateVoiceSession } from './sessions.js';
@@ -34,6 +34,10 @@ export async function summarizeVoiceSession(voiceSessionId: string): Promise<voi
   const saved = (await listIdeas(founder.id, { limit: 50 })).filter((i) =>
     vs.ideaIds.includes(i.id),
   );
+  const brand = await getBrandProfile(founder.id);
+  const hookStyle = brand.stylePlaybook?.hooks.length
+    ? `\nWrite any idea hooks in this style: ${brand.stylePlaybook.hooks.slice(0, 3).join(' / ')}\n`
+    : '';
   const res = await anthropic().beta.messages.parse({
     model: env.AGENT_MODEL,
     max_tokens: 8000,
@@ -45,6 +49,7 @@ export async function summarizeVoiceSession(voiceSessionId: string): Promise<voi
         role: 'user',
         content: `Here is the transcript of a voice ideation call between a founder and Content Buddy, their content companion. Reply in the founder's language (${founder.language}).
 
+${hookStyle}
 Ideas already saved during the call:
 ${saved.map((i) => `- ${i.title}`).join('\n') || '- none'}
 

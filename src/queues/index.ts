@@ -7,6 +7,7 @@ export const QUEUE = {
   video: 'video',
   checkins: 'checkins',
   voicePost: 'voice-post',
+  style: 'style',
 } as const;
 
 export type QueueName = (typeof QUEUE)[keyof typeof QUEUE];
@@ -44,5 +45,34 @@ export function enqueueAgentTurn(founderId: string, delay = AGENT_DEBOUNCE_MS) {
     'turn',
     { founderId },
     { jobId: `turn-${founderId}`, delay, attempts: 1, removeOnComplete: true, removeOnFail: true },
+  );
+}
+
+/** Wait for a burst of pasted example posts to finish before re-distilling. */
+export const STYLE_DISTILL_DEBOUNCE_MS = 90_000;
+
+export async function enqueueStyleDistill(founderId: string, delay = STYLE_DISTILL_DEBOUNCE_MS) {
+  // Same jobId while one is pending = no-op, so a burst of examples yields one distill.
+  // An immediate request (delay 0) promotes a pending delayed job instead.
+  const jobId = `style-${founderId}`;
+  if (delay === 0) {
+    const existing = await queue(QUEUE.style).getJob(jobId);
+    if (existing && (await existing.isDelayed())) {
+      await existing.promote();
+      return existing;
+    }
+  }
+  return enqueue(
+    QUEUE.style,
+    'distill',
+    { founderId },
+    {
+      jobId,
+      delay,
+      attempts: 2,
+      backoff: { type: 'exponential', delay: 30_000 },
+      removeOnComplete: true,
+      removeOnFail: true,
+    },
   );
 }

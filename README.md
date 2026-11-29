@@ -29,6 +29,7 @@ The public landing page is a separate Next.js app in [`site/`](site/README.md).
 | Outbound + 24h window + templates         | `src/whatsapp/outbound.ts`, `templates.ts`                  |
 | Agent (prompt, tools, history, turn loop) | `src/agent/*`                                               |
 | Brand + content store                     | `src/founders/repository.ts`, `src/content/repository.ts`   |
+| Style learning (creator posts → playbook) | `src/style/*`                                               |
 | Video pipeline                            | `src/video/{plan,captions,render,pipeline}.ts`              |
 | Check-ins                                 | `src/checkins/*`                                            |
 | Voice calls                               | `src/voice/*`, `public/call.html`                           |
@@ -45,6 +46,10 @@ The public landing page is a separate Next.js app in [`site/`](site/README.md).
   a frozen cached system prompt, and per-turn context sent as a turn-scoped
   `role: "system"` message so the history prefix stays cacheable. History is
   append-only and rotates into a new summarized segment after 48h idle or 160 messages.
+- **Style playbook**: founders send posts from creators they admire (pasted text, or
+  a LinkedIn link fetched best-effort). A debounced `style` job distills them into a
+  playbook of techniques (hooks, structure, formatting, CTAs) that is injected into
+  every turn's context; the agent borrows technique but never creators' sentences.
 - **Captions without libass**: caption/hook frames are rendered to transparent
   PNGs (sharp) and overlaid as one concat stream, so any ffmpeg build works.
 - **WhatsApp media limits**: raw footage >16 MB goes through an upload link;

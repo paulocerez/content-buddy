@@ -16,6 +16,7 @@ import { errMsg, logger } from '../logger.js';
 import { enqueueAgentTurn } from '../queues/index.js';
 import { redis } from '../queues/redis.js';
 import { storage } from '../storage/index.js';
+import { styleExampleStats } from '../style/repository.js';
 import { toModelJpeg } from '../video/ffmpeg.js';
 import { listOpenVideoJobs } from '../video/service.js';
 import { sendText, WhatsAppWindowClosedError } from '../whatsapp/outbound.js';
@@ -248,13 +249,15 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
     ).map((a) => [a.id, a]),
   );
 
-  const [brand, memories, ideas, openJobs, { conversation, previousSummary }] = await Promise.all([
-    getBrandProfile(founderId),
-    listMemories(founderId),
-    listIdeas(founderId, { limit: 15 }),
-    listOpenVideoJobs(founderId),
-    getActiveConversation(founderId),
-  ]);
+  const [brand, memories, ideas, openJobs, { conversation, previousSummary }, styleStats] =
+    await Promise.all([
+      getBrandProfile(founderId),
+      listMemories(founderId),
+      listIdeas(founderId, { limit: 15 }),
+      listOpenVideoJobs(founderId),
+      getActiveConversation(founderId),
+      styleExampleStats(founderId),
+    ]);
   const history = await loadMessages(conversation.id);
 
   const userContent = await buildUserContent(pending, assets);
@@ -271,6 +274,7 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
         memories,
         ideas,
         openJobs,
+        styleStats,
         previousSummary: history.length === 0 ? previousSummary : null,
         systemNotices: autoSent.map((m) => (m.textBody ?? '').slice(0, 500)),
       }),

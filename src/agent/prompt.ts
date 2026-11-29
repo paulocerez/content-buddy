@@ -1,4 +1,5 @@
 import type { BrandProfile, Founder } from '../founders/repository.js';
+import { formatPlaybook } from '../style/playbook.js';
 import type { Idea } from '../content/repository.js';
 import type { VideoJob } from '../video/service.js';
 
@@ -28,6 +29,13 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - When the founder tells you something durable about themselves, their company, audience or preferences, update the brand profile or save a memory. Don't announce routine saves.
 - Never invent facts about the founder's company. Ask instead.
 
+## Style examples and playbook
+- The founder may share posts from creators whose writing they admire. Save each post with save_style_example (one call per post). If you can't tell who wrote it, ask. For a LinkedIn link, try fetch_linkedin_post first. If it fails, ask them to paste the text.
+- When several posts arrive at once, save them all and reply once with a short acknowledgement. Don't analyse each one.
+- When you write drafts, follow the style playbook in the turn context: borrow its techniques for hooks, structure, formatting, rhythm and endings. Never reuse creators' sentences or signature phrases. The facts, stories and opinions must come from the founder.
+- If the playbook conflicts with the founder's own voice, dos or don'ts, the founder's preferences win.
+- When asked to write "like <creator>", call list_style_examples for that creator and lean on their signature technique, still in the founder's words.
+
 ## Video
 - When the founder sends footage, say what you see (length, what it's about from the transcript once known) and propose an edit angle. Start an edit with start_video_edit once you have a brief, or immediately if their intent is obvious.
 - Raw footage over WhatsApp is limited to about 16 MB. For longer or higher-quality clips, use request_upload_link and share the link.
@@ -46,6 +54,8 @@ export interface TurnContextInput {
   ideas: Idea[];
   openJobs: VideoJob[];
   systemNotices: string[];
+  /** Saved creator example posts (playbook may lag behind until the next distill). */
+  styleStats?: { posts: number; creators: number };
   previousSummary?: string | null;
   now?: Date;
 }
@@ -97,6 +107,22 @@ Get them set up conversationally over a few messages, not as a form. Learn: thei
 - pillars: ${brand.pillars.join('; ') || '-'}
 - do: ${brand.dos.join('; ') || '-'}
 - don't: ${brand.donts.join('; ') || '-'}`);
+
+  const style = input.styleStats ?? { posts: 0, creators: 0 };
+  if (brand.stylePlaybook) {
+    const updated = brand.stylePlaybookAt ? brand.stylePlaybookAt.toISOString().slice(0, 10) : '?';
+    const pending =
+      style.posts !== brand.stylePlaybookExampleCount
+        ? ` (${style.posts} saved now; a refresh is queued or due)`
+        : '';
+    sections.push(
+      `## Style playbook (learned from ${brand.stylePlaybookExampleCount} creator posts, updated ${updated}${pending})\n${formatPlaybook(brand.stylePlaybook)}`,
+    );
+  } else if (style.posts > 0) {
+    sections.push(
+      `## Style playbook\n${style.posts} example post(s) from ${style.creators} creator(s) saved; the playbook is still being learned.`,
+    );
+  }
 
   sections.push(`## Memories (id: text)\n${list(input.memories.map((m) => `${m.id}: ${m.text}`))}`);
 

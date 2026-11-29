@@ -88,7 +88,11 @@ Recent check-ins this week (don't repeat their angle): ${
       .filter(Boolean)
       .join(' || ') || 'none'
   }
-Unanswered check-ins this week: ${unanswered}
+Unanswered check-ins this week: ${unanswered}${
+    brand.stylePlaybook
+      ? `\nIf you suggest a hook or opening line, use this hook style: ${brand.stylePlaybook.hooks.slice(0, 3).join(' / ')}`
+      : ''
+  }
 
 Guidelines:
 - One concrete, low-effort nudge. Reference something specific from their pipeline or memories when possible (e.g. "the pricing story idea is scripted - want to record it today?").

@@ -6,3 +6,4 @@ export * from './video.js';
 export * from './checkins.js';
 export * from './voice.js';
 export * from './agent.js';
+export * from './style.js';

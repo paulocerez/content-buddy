@@ -1,5 +1,6 @@
 import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
+import type { StylePlaybook } from '../../style/types.js';
 
 export const founderStatus = pgEnum('founder_status', [
   'invited',
@@ -47,6 +48,10 @@ export const brandProfiles = pgTable('brand_profiles', {
   donts: jsonb().$type<string[]>().notNull().default([]),
   examplePosts: jsonb().$type<string[]>().notNull().default([]),
   captionStyle: jsonb().$type<{ primaryColor?: string; highlightColor?: string; font?: string }>(),
+  /** Writing principles distilled from style_examples (see src/style/playbook.ts). */
+  stylePlaybook: jsonb().$type<StylePlaybook>(),
+  stylePlaybookAt: timestamp({ withTimezone: true }),
+  stylePlaybookExampleCount: integer().notNull().default(0),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

@@ -16,6 +16,14 @@ import {
   updateFounder,
   type Founder,
 } from '../founders/repository.js';
+import { enqueueStyleDistill } from '../queues/index.js';
+import { fetchLinkedInPost } from '../style/fetch-post.js';
+import {
+  addStyleExample,
+  deleteStyleExample,
+  listStyleExamples,
+  styleExampleStats,
+} from '../style/repository.js';
 import { createUploadLink } from '../uploads/service.js';
 import { deliverPreview } from '../video/pipeline.js';
 import { approveVideoJob, getVideoJob, reviseVideoJob, startVideoJob } from '../video/service.js';
@@ -122,7 +130,6 @@ export function buildTools(ctx: ToolContext) {
         pillars: z.array(z.string()).optional().describe('3-5 recurring content themes'),
         dos: z.array(z.string()).optional(),
         donts: z.array(z.string()).optional(),
-        example_posts: z.array(z.string()).optional().describe('posts they like or wrote'),
       }),
       run: async (i) => {
         await updateBrandProfile(founderId, {
@@ -133,9 +140,88 @@ export function buildTools(ctx: ToolContext) {
           pillars: i.pillars,
           dos: i.dos,
           donts: i.donts,
-          examplePosts: i.example_posts,
         });
         return 'Saved.';
+      },
+    }),
+
+    betaZodTool({
+      name: 'save_style_example',
+      description:
+        "Save a post by a creator the founder admires, to learn their writing style. One post per call: split pastes that contain several posts. Pass only the post text itself, without comments, reaction counts or 'see more'. The style playbook is re-learned automatically a minute or two after the last example, and the founder is told when it's ready.",
+      inputSchema: z.object({
+        creator: z.string().min(1).max(120).describe('creator name, as the founder refers to them'),
+        body: z.string().min(20).max(10000).describe('the full post text, line breaks preserved'),
+        platform: z.string().optional().describe('default linkedin'),
+        source_url: z.string().url().optional(),
+      }),
+      run: async (i) => {
+        const ex = await addStyleExample({
+          founderId,
+          creator: i.creator,
+          body: i.body,
+          platform: i.platform,
+          sourceUrl: i.source_url,
+        });
+        await enqueueStyleDistill(founderId);
+        const stats = await styleExampleStats(founderId);
+        return json({ id: ex.id, total_posts: stats.posts, total_creators: stats.creators });
+      },
+    }),
+
+    betaZodTool({
+      name: 'fetch_linkedin_post',
+      description:
+        'Try to read the text of a public LinkedIn post from its URL (linkedin.com or lnkd.in). Often blocked by LinkedIn; if it fails, ask the founder to paste the post text instead. Does not save anything.',
+      inputSchema: z.object({ url: z.string() }),
+      run: async (i) => {
+        try {
+          const post = await fetchLinkedInPost(i.url);
+          return post
+            ? json({ text: post.text, author: post.author ?? null })
+            : 'LinkedIn did not return the post (login wall or blocked). Ask the founder to paste the text.';
+        } catch (error) {
+          return `Error: ${error instanceof Error ? error.message : String(error)} Ask the founder to paste the text.`;
+        }
+      },
+    }),
+
+    betaZodTool({
+      name: 'list_style_examples',
+      description:
+        'List saved creator example posts, optionally for one creator (use when asked to write "like <creator>", or to show what has been collected).',
+      inputSchema: z.object({
+        creator: z.string().optional(),
+        limit: z.number().int().min(1).max(20).optional(),
+      }),
+      run: async (i) =>
+        json(
+          (await listStyleExamples(founderId, { creator: i.creator, limit: i.limit ?? 10 })).map(
+            (e) => ({ id: e.id, creator: e.creator, platform: e.platform, body: e.body }),
+          ),
+        ),
+    }),
+
+    betaZodTool({
+      name: 'remove_style_example',
+      description: 'Delete a saved creator example post. The playbook is re-learned afterwards.',
+      inputSchema: z.object({ example_id: z.string().uuid() }),
+      run: async (i) => {
+        if (!(await deleteStyleExample(founderId, i.example_id))) return 'Not found.';
+        await enqueueStyleDistill(founderId);
+        return 'Deleted.';
+      },
+    }),
+
+    betaZodTool({
+      name: 'refresh_style_playbook',
+      description:
+        'Re-learn the style playbook from all saved examples right away (normally automatic). The founder is messaged when done.',
+      inputSchema: z.object({}),
+      run: async () => {
+        if ((await styleExampleStats(founderId)).posts === 0) return 'No examples saved yet.';
+        await enqueueStyleDistill(founderId, 0);
+        return 'Refreshing; the founder will get a note in a minute or so.';
       },
     }),
 
