@@ -1,21 +1,31 @@
-/** Copy for the floating demo windows on the landing page. */
+/** The looping conversation shown on the landing page. */
 
-export const draft = {
-  hook: 'a client cried at her logo reveal last week.',
-  body: ['not because of the final logo. because of sketch #4, the one i almost deleted.', 'lesson: show people the messy middle.'],
-};
+export type Msg =
+  | { id: string; from: 'me'; kind: 'voice'; seconds: number }
+  | { id: string; from: 'me'; kind: 'clip'; name: string; length: string }
+  | { id: string; from: 'me' | 'buddy'; kind: 'text'; text: string }
+  | { id: string; from: 'buddy'; kind: 'post'; intro: string; hook: string; body: string }
+  | { id: string; from: 'buddy'; kind: 'reel'; intro: string; hook: string; caption: string; buttons: string[] };
 
-export const reelHook = 'i almost binned this sketch';
-export const reelCaption = 'then she cried.';
-
-export const ideas: [string, boolean][] = [
-  ['the sketch i almost binned', true],
-  ['why a logo costs that much', true],
-  ['studio tour, 30s', false],
-  ['invoice breakdown carousel', false],
+export const loop: Msg[] = [
+  { id: 'a', from: 'me', kind: 'voice', seconds: 42 },
+  {
+    id: 'b',
+    from: 'buddy',
+    kind: 'post',
+    intro: 'that client story is gold. here’s a post:',
+    hook: 'a client cried at her logo reveal last week.',
+    body: 'not because of the final logo. because of sketch #4, the one i almost deleted. show people the messy middle.',
+  },
+  { id: 'c', from: 'me', kind: 'clip', name: 'raw-take-3.mov', length: '2:14' },
+  {
+    id: 'd',
+    from: 'buddy',
+    kind: 'reel',
+    intro: 'cut to 27s, hook first, captions on.',
+    hook: 'i almost binned this sketch',
+    caption: 'then she cried.',
+    buttons: ['approve', 'punchier'],
+  },
+  { id: 'e', from: 'me', kind: 'text', text: 'approve. posting it now' },
 ];
-
-export const checkIn = {
-  buddy: 'morning maya! what happened this week that you’d tell a friend about?',
-  buttons: ['something cool', 'not today'],
-};
