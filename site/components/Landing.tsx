@@ -4,6 +4,7 @@ import { ArrowUp, Check, CheckCheck, Play } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { loop, outputs, ticker, type Msg } from '@/lib/demo-content';
+import { Phone } from './Phone';
 import { Mascot } from './ui';
 import { Waveform } from './Waveform';
 
@@ -296,7 +297,7 @@ export function Landing() {
         </span>
       </header>
 
-      <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 px-5 pb-5 sm:px-10 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-1 lg:gap-14 lg:pb-8">
+      <main className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-5 px-5 pb-5 sm:px-10 lg:grid-cols-[1.2fr_1fr] lg:grid-rows-1 lg:gap-10 lg:pb-6">
         <section className="flex flex-col justify-center gap-6 lg:gap-9">
           <h1 className="text-[clamp(3.2rem,min(9.5vw,15dvh),9.5rem)] leading-[0.86] font-bold tracking-[-0.06em]">
             ramble in.
@@ -313,19 +314,8 @@ export function Landing() {
           </div>
         </section>
 
-        <section
-          aria-label="Example conversation with Content Buddy"
-          className="relative flex min-h-0 flex-col overflow-hidden rounded-[2rem] bg-ink shadow-[0_40px_80px_-40px_rgba(10,10,10,.7)] lg:my-4"
-        >
-          <div className="flex items-center gap-3 border-b border-white/[0.07] px-5 py-3.5">
-            <Mascot className="size-8" />
-            <div className="leading-tight">
-              <div className="text-sm font-semibold text-paper">content buddy</div>
-              <div className="text-[12px] text-sun/80">{typing ? 'typing…' : 'online'}</div>
-            </div>
-            <span className="ml-auto font-mono text-[11px] text-paper/30">whatsapp</span>
-          </div>
-          <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-hidden px-4 pt-6 pb-5 [mask-image:linear-gradient(to_bottom,transparent,black_18%)] sm:px-5">
+        <section aria-label="Example conversation with Content Buddy" className="relative min-h-0 lg:py-2">
+          <Phone status={typing ? 'typing…' : 'online'}>
             <AnimatePresence initial={false} mode="popLayout">
               {messages.map((m) => (
                 <motion.div
@@ -343,7 +333,7 @@ export function Landing() {
               ))}
               {typing ? <Typing key="typing" /> : null}
             </AnimatePresence>
-          </div>
+          </Phone>
         </section>
 
         <div className="lg:hidden">
