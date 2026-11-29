@@ -9,8 +9,8 @@ Source of truth: `src/whatsapp/templates.ts`.
 
 | Name             | Category | Body                                                                       | Quick replies             |
 | ---------------- | -------- | -------------------------------------------------------------------------- | ------------------------- |
-| `checkin_daily`  | Utility  | `Hey {{1}}, your content check-in is here: {{2}}`                          | `Let's go`, `Not today`   |
-| `checkin_weekly` | Utility  | `Hey {{1}}, time to plan this week’s content. {{2}}`                       | `Plan by chat`, `Call me` |
+| `checkin_daily`  | Utility  | `Hey {{1}}, your content check-in is here: {{2}} Reply when you're ready.` | `Let's go`, `Not today`   |
+| `checkin_weekly` | Utility  | `Hey {{1}}, time to plan this week’s content. {{2}} Pick an option below.` | `Plan by chat`, `Call me` |
 | `video_ready`    | Utility  | `Hey {{1}}, your edited video "{{2}}" is ready. Reply to see it.`          | `Show me`                 |
 | `call_summary`   | Utility  | `Thanks for the ideation call, {{1}}! Summary: {{2}} Reply to keep going.` | –                         |
 

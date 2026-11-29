@@ -6,6 +6,7 @@ import type { Founder } from '../founders/repository.js';
 import { errMsg, logger } from '../logger.js';
 import { graph, type GraphSendMessageResponse, type ReplyButton } from './graph-client.js';
 import { bodyComponents, TEMPLATES, type TemplateKey } from './templates.js';
+import { checkFreeTierUsage } from './usage-alert.js';
 import { computeWhatsAppWindow } from './window.js';
 
 export class WhatsAppWindowClosedError extends Error {
@@ -67,6 +68,8 @@ async function record(
       .update(waMessages)
       .set({ status: 'sent', sentAt: new Date(), providerMessageId: res.messages?.[0]?.id ?? null })
       .where(eq(waMessages.id, row!.id));
+    // Free-form messages count toward Meta's free monthly tier; templates are billed separately.
+    if (type !== 'template') void checkFreeTierUsage(founder);
     return res.messages?.[0]?.id ?? null;
   } catch (error) {
     await db

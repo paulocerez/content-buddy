@@ -16,13 +16,13 @@ export const TEMPLATES = {
   checkinDaily: {
     name: 'checkin_daily',
     category: 'UTILITY',
-    body: 'Hey {{1}}, your content check-in is here: {{2}}',
+    body: "Hey {{1}}, your content check-in is here: {{2}} Reply when you're ready.",
     quickReplies: ["Let's go", 'Not today'],
   },
   checkinWeekly: {
     name: 'checkin_weekly',
     category: 'UTILITY',
-    body: 'Hey {{1}}, time to plan this week’s content. {{2}}',
+    body: 'Hey {{1}}, time to plan this week’s content. {{2}} Pick an option below.',
     quickReplies: ['Plan by chat', 'Call me'],
   },
   videoReady: {
