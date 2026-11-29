@@ -1,12 +1,10 @@
 import type { Metadata, Viewport } from 'next';
-import { Caveat, Inter, Silkscreen } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { Providers } from '@/components/Providers';
 import { site, siteUrl } from '@/lib/site';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const caveat = Caveat({ subsets: ['latin'], variable: '--font-caveat', display: 'swap' });
-const silkscreen = Silkscreen({ subsets: ['latin'], weight: '400', variable: '--font-silkscreen', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,7 +25,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${caveat.variable} ${silkscreen.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body>
         <Providers>{children}</Providers>
       </body>

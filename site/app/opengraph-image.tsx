@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Content Buddy · Your content team, in one WhatsApp chat';
+export const alt = 'content buddy · posts and reels from your whatsapp';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: 80,
-          background: '#FAF9F6',
+          background: '#F5F5F5',
           color: '#14110F',
           fontFamily: 'sans-serif',
         }}
@@ -34,11 +34,11 @@ export default function OpengraphImage() {
           </svg>
           Content Buddy
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 40, fontSize: 96, fontWeight: 700, lineHeight: 1, letterSpacing: -3 }}>
-          Your content team, in one WhatsApp chat.
+        <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 40, fontSize: 96, fontWeight: 500, lineHeight: 1, letterSpacing: -3 }}>
+          content buddy
         </div>
         <div style={{ display: 'flex', marginTop: 40, fontSize: 32, color: '#5F5D58' }}>
-          Ideas, posts, scripts and edited videos, made with you in the chat.
+          turn voice notes and raw clips into posts and reels, right inside whatsapp.
         </div>
       </div>
     ),

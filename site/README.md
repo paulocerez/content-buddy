@@ -11,9 +11,9 @@ npm run build && npm start
 npm run lint && npm run typecheck
 ```
 
-- **Copy & demo content** lives in `lib/demo-content.ts` (hero conversation, showcase scenes, week, personas, FAQ).
-- **Sections** are in `components/` (Hero, Features, Notes, Personas, EarlyAccess, Faq, Footer; interactive demo scenes in `components/scenes.tsx`).
-- **Design tokens** (colours, Inter/Caveat/Silkscreen fonts, `aqua` buttons, `bg-desk` canvas, `card` utility) are in `app/globals.css`. Desktop primitives (windows, folders, name tags) are in `components/desk.tsx`.
+- **Single view, no scrolling.** The whole page is `components/Landing.tsx`: a dotted canvas with draggable demo windows (`components/desk.tsx`), the title and the waitlist form.
+- **Window copy** lives in `lib/demo-content.ts`.
+- **Design tokens** (colours, Inter, `aqua` buttons, `bg-desk` canvas, window shadow) are in `app/globals.css`.
 - **Waitlist**: `POST /api/waitlist` (`app/api/waitlist/route.ts`). With `RESEND_API_KEY` and
   `RESEND_SEGMENT_ID` set it adds the email as a Resend contact in that segment; otherwise it only logs (dry run).
   A hidden honeypot field silently drops bots.

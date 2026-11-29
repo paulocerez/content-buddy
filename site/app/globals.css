@@ -24,8 +24,6 @@
   --font-display: var(--font-inter), -apple-system, system-ui, sans-serif;
   --font-sans: var(--font-inter), -apple-system, system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
-  --font-hand: var(--font-caveat), cursive;
-  --font-pixel: var(--font-silkscreen), monospace;
 
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.14);
   --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.3);

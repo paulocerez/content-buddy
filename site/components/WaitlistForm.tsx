@@ -91,7 +91,7 @@ export function WaitlistForm({
               </button>
             </div>
             <p
-              className={`px-4 text-[13px] ${state.kind === 'error' ? 'font-medium text-[#d93036]' : hint}`}
+              className={`px-4 text-center text-[13px] ${state.kind === 'error' ? 'font-medium text-[#d93036]' : hint}`}
               role={state.kind === 'error' ? 'alert' : undefined}
             >
               {state.kind === 'error' ? state.message : 'free during the beta. we’ll only email you about your invite.'}
