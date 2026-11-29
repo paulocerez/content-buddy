@@ -1,3 +1,21 @@
+import {
+  AlarmClock,
+  Amphora,
+  Brain,
+  CalendarDays,
+  Clapperboard,
+  Dumbbell,
+  MessagesSquare,
+  Mic,
+  Moon,
+  Palette,
+  PenLine,
+  Phone,
+  Rocket,
+  Scissors,
+  Video,
+} from 'lucide-react';
+
 /**
  * All the copy for the demo scenes lives here so it is easy to tweak.
  * The conversations mirror what the real agent does (check-in templates,
@@ -25,7 +43,7 @@ export const heroChat: ChatMessage[] = [
     id: 'h1',
     from: 'buddy',
     kind: 'buttons',
-    text: 'Morning Maya ☀️ Quick check-in: what happened this week that you’d tell a friend about?',
+    text: 'Morning Maya! Quick check-in: what happened this week that you’d tell a friend about?',
     buttons: ['Something cool!', 'Not today'],
     time: '9:02',
   },
@@ -38,23 +56,23 @@ export const heroChat: ChatMessage[] = [
     items: ['The reveal moment', 'The sketch I almost binned', 'Why I always show the messy middle'],
     time: '9:04',
   },
-  { id: 'h4', from: 'me', kind: 'text', text: '2! but as a reel. sending the clip 🎬', time: '9:05' },
+  { id: 'h4', from: 'me', kind: 'text', text: '2! but as a reel. sending the clip', time: '9:05' },
   {
     id: 'h5',
     from: 'buddy',
     kind: 'video',
-    text: 'Cut it to 27s, hook up front, captions on. Have a look 👀',
+    text: 'Cut it to 27s, hook up front, captions on. Have a look.',
     hook: 'I almost binned this sketch',
     duration: '0:27',
-    buttons: ['Approve ✅', 'Make it punchier'],
+    buttons: ['Approve', 'Make it punchier'],
     time: '9:11',
   },
-  { id: 'h6', from: 'me', kind: 'text', text: 'Approve ✅ obsessed', time: '9:12' },
+  { id: 'h6', from: 'me', kind: 'text', text: 'Approve obsessed', time: '9:12' },
   {
     id: 'h7',
     from: 'buddy',
     kind: 'text',
-    text: 'Done! HD download + caption coming up. That’s 3 posts this week, you’re on a roll 🔥',
+    text: 'Done! HD download + caption coming up. That’s 3 posts this week, you’re on a roll.',
     time: '9:12',
   },
 ];
@@ -75,35 +93,35 @@ export const formats = [
 export const showcaseTabs = [
   {
     id: 'nudges',
-    emoji: '⏰',
+    icon: AlarmClock,
     title: 'Nudges, not nagging',
     blurb: 'Friendly daily or weekly check-ins at the time you pick. One tap to start, one tap to skip.',
     color: 'bg-sun',
   },
   {
     id: 'drafts',
-    emoji: '✍️',
+    icon: PenLine,
     title: 'Ramble in, post out',
     blurb: 'Send a voice note or a messy thought. Get a post, a thread or a script that sounds like you.',
     color: 'bg-bubblegum',
   },
   {
     id: 'video',
-    emoji: '✂️',
+    icon: Scissors,
     title: 'Raw clip → ready reel',
     blurb: 'Drop in footage. Buddy finds the hook, trims the ums and burns in captions. You approve.',
     color: 'bg-sky',
   },
   {
     id: 'call',
-    emoji: '📞',
+    icon: Phone,
     title: 'Talk it out',
     blurb: 'Stuck? Hop on a quick voice call to brainstorm. The recap and ideas land in your chat after.',
     color: 'bg-leaf',
   },
   {
     id: 'memory',
-    emoji: '🧠',
+    icon: Brain,
     title: 'It remembers you',
     blurb: 'Your audience, your tone, your wins, your “never say this”. Every idea is saved and tracked.',
     color: 'bg-lilac',
@@ -127,7 +145,7 @@ export const draftFormats = [
     id: 'thread',
     label: 'X thread',
     body: [
-      '1/ I almost binned the sketch that made a client cry (the good kind). 🧵',
+      '1/ I almost binned the sketch that made a client cry (the good kind). A thread:',
       '2/ Sketch #4 was scrappy. Wobbly lines, coffee stain. But it had her gran’s handwriting traced into the “M”.',
       '3/ I nearly skipped it in the deck because it “wasn’t polished”.',
       '4/ Now I always show the messy middle. Polish is cheap. Meaning isn’t.',
@@ -195,19 +213,19 @@ export const steps = [
 ];
 
 export const week = [
-  { day: 'Mon', emoji: '⏰', title: 'Check-in', body: 'Two-minute chat → 3 fresh ideas saved', tag: 'Nudge', color: 'bg-sun' },
-  { day: 'Tue', emoji: '🎙️', title: 'Voice note → post', body: '40s ramble becomes a LinkedIn post', tag: 'Draft', color: 'bg-bubblegum' },
-  { day: 'Wed', emoji: '🎬', title: 'Raw clip → reel', body: '2-min take cut to a 27s captioned reel', tag: 'Video', color: 'bg-sky' },
-  { day: 'Thu', emoji: '🧵', title: 'Reel → thread', body: 'Same story, remixed for X', tag: 'Remix', color: 'bg-lilac' },
-  { day: 'Fri', emoji: '📞', title: 'Ideation call', body: '12-min brainstorm → 4 ideas + recap', tag: 'Call', color: 'bg-leaf' },
-  { day: 'Sat', emoji: '😴', title: 'Rest day', body: 'Buddy stays quiet. You touch grass.', tag: 'Off', color: 'bg-paper' },
-  { day: 'Sun', emoji: '🗓️', title: 'Weekly plan', body: 'Next week’s 3 posts, lined up', tag: 'Plan', color: 'bg-tangerine' },
+  { day: 'Mon', icon: AlarmClock, title: 'Check-in', body: 'Two-minute chat → 3 fresh ideas saved', tag: 'Nudge', color: 'bg-sun' },
+  { day: 'Tue', icon: Mic, title: 'Voice note → post', body: '40s ramble becomes a LinkedIn post', tag: 'Draft', color: 'bg-bubblegum' },
+  { day: 'Wed', icon: Clapperboard, title: 'Raw clip → reel', body: '2-min take cut to a 27s captioned reel', tag: 'Video', color: 'bg-sky' },
+  { day: 'Thu', icon: MessagesSquare, title: 'Reel → thread', body: 'Same story, remixed for X', tag: 'Remix', color: 'bg-lilac' },
+  { day: 'Fri', icon: Phone, title: 'Ideation call', body: '12-min brainstorm → 4 ideas + recap', tag: 'Call', color: 'bg-leaf' },
+  { day: 'Sat', icon: Moon, title: 'Rest day', body: 'Buddy stays quiet. You touch grass.', tag: 'Off', color: 'bg-paper' },
+  { day: 'Sun', icon: CalendarDays, title: 'Weekly plan', body: 'Next week’s 3 posts, lined up', tag: 'Plan', color: 'bg-tangerine' },
 ];
 
 export const personas = [
   {
     who: 'Creators',
-    emoji: '🎥',
+    icon: Video,
     name: 'Jo, travel vlogger',
     quote: 'Turns my 40 minutes of b-roll into three shorts before my coffee’s cold.',
     sample: '“The €4 train that beat my €90 flight”',
@@ -216,7 +234,7 @@ export const personas = [
   },
   {
     who: 'Coaches',
-    emoji: '💪',
+    icon: Dumbbell,
     name: 'Amara, run coach',
     quote: 'I voice-note after sessions and it hands me tomorrow’s post.',
     sample: '“Why your easy runs should feel boring”',
@@ -225,7 +243,7 @@ export const personas = [
   },
   {
     who: 'Freelancers',
-    emoji: '🎨',
+    icon: Palette,
     name: 'Maya, brand designer',
     quote: 'It knows I hate hustle-speak. The drafts actually sound like me.',
     sample: '“I almost binned the sketch that made a client cry”',
@@ -234,7 +252,7 @@ export const personas = [
   },
   {
     who: 'Founders',
-    emoji: '🚀',
+    icon: Rocket,
     name: 'Leo, coffee startup',
     quote: 'Finally posting about what we ship instead of just shipping it.',
     sample: '“We changed one word on checkout. Signups +18%.”',
@@ -243,7 +261,7 @@ export const personas = [
   },
   {
     who: 'Small shops',
-    emoji: '🏺',
+    icon: Amphora,
     name: 'Priya, ceramics studio',
     quote: 'Kiln-opening videos go out the same day now. Customers love it.',
     sample: '“Opening the kiln: 3 survived, 1 did not”',

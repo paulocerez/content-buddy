@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import { personas } from '@/lib/demo-content';
 import { Reveal } from './Reveal';
 import { SectionHeading } from './ui';
@@ -8,7 +9,7 @@ export function Personas() {
       <div className="mx-auto max-w-6xl">
         <div className="[&_h2]:text-paper [&_p]:text-paper/70">
           <SectionHeading
-            eyebrow={<span className="text-ink">💛 Who it’s for</span>}
+            eyebrow={<span className="flex items-center gap-2 text-ink"><Heart className="size-4" strokeWidth={2.5} /> Who it’s for</span>}
             eyebrowClass="bg-sun"
             title="Anyone with something to say and no time to say it."
             sub="If your work is worth talking about (it is), Buddy helps you talk about it, consistently."
@@ -19,8 +20,8 @@ export function Personas() {
             <li key={p.who} className={i === 3 ? 'lg:col-start-1 lg:translate-x-1/2' : i === 4 ? 'lg:translate-x-1/2' : ''}>
               <Reveal delay={(i % 3) * 0.1} rotate={[-2, 1, -1, 2, -1.5][i]} className={`sticker flex h-full flex-col gap-4 border-paper p-6 text-ink shadow-[6px_6px_0_0_#fffdf8] ${p.color}`}>
                 <div className="flex items-center gap-3">
-                  <span className="grid size-12 place-items-center rounded-2xl border-2 border-ink bg-paper text-2xl" aria-hidden="true">
-                    {p.emoji}
+                  <span className="grid size-12 place-items-center rounded-2xl border-2 border-ink bg-paper" aria-hidden="true">
+                    <p.icon className="size-6" strokeWidth={2.25} />
                   </span>
                   <div>
                     <div className="font-display text-2xl leading-none font-extrabold">{p.who}</div>

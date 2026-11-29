@@ -1,3 +1,4 @@
+import { WandSparkles } from 'lucide-react';
 import { steps } from '@/lib/demo-content';
 import { Reveal } from './Reveal';
 import { SectionHeading } from './ui';
@@ -7,7 +8,7 @@ export function HowItWorks() {
     <section id="how" className="scroll-mt-24 border-y-2 border-ink bg-paper px-5 py-24 sm:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="🪄 How it works"
+          eyebrow={<><WandSparkles className="size-4" strokeWidth={2.5} /> How it works</>}
           eyebrowClass="bg-leaf"
           title="Easier than replying to your group chat."
           sub="Three steps, zero learning curve. If you can send a voice note, you’re already a pro."

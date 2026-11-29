@@ -1,3 +1,4 @@
+import { CalendarDays } from 'lucide-react';
 import { week } from '@/lib/demo-content';
 import { Reveal } from './Reveal';
 import { SectionHeading } from './ui';
@@ -8,7 +9,7 @@ export function WeekTimeline() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="left"
-          eyebrow="📆 A week with Buddy"
+          eyebrow={<><CalendarDays className="size-4" strokeWidth={2.5} /> A week with Buddy</>}
           eyebrowClass="bg-sky"
           title={
             <>
@@ -27,8 +28,8 @@ export function WeekTimeline() {
                   <span className="font-display text-3xl font-extrabold">{d.day}</span>
                   <span className="rounded-full border-2 border-ink bg-paper px-2 py-0.5 text-xs font-bold">{d.tag}</span>
                 </div>
-                <span className="text-4xl" aria-hidden="true">
-                  {d.emoji}
+                <span className="grid size-12 place-items-center rounded-2xl border-2 border-ink bg-paper" aria-hidden="true">
+                  <d.icon className="size-6" strokeWidth={2.25} />
                 </span>
                 <h3 className="font-display text-xl font-bold">{d.title}</h3>
                 <p className="text-sm text-ink/80">{d.body}</p>

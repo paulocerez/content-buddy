@@ -1,5 +1,6 @@
 'use client';
 
+import { PartyPopper } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useId, useState, type FormEvent } from 'react';
 
@@ -50,9 +51,7 @@ export function WaitlistForm({
             className="sticker relative flex items-center gap-3 bg-leaf px-5 py-4 font-semibold text-ink"
             role="status"
           >
-            <span className="text-2xl" aria-hidden="true">
-              🎉
-            </span>
+            <PartyPopper className="size-6 shrink-0" strokeWidth={2.25} aria-hidden="true" />
             <span>You’re on the list! We’ll ping you when your spot opens.</span>
             <Confetti />
           </motion.div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleHelp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { faqs } from '@/lib/demo-content';
@@ -12,7 +13,7 @@ export function Faq() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-[1fr_1.4fr]">
         <SectionHeading
           align="left"
-          eyebrow="🤔 FAQ"
+          eyebrow={<><CircleHelp className="size-4" strokeWidth={2.5} /> FAQ</>}
           eyebrowClass="bg-bubblegum"
           title="Good questions."
           sub="Something else on your mind? Join the waitlist and reply to the welcome email. A human reads them."

@@ -1,5 +1,6 @@
 'use client';
 
+import { Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
 import { showcaseTabs, type ShowcaseId } from '@/lib/demo-content';
@@ -23,7 +24,7 @@ export function Showcase() {
     <section id="what" className="scroll-mt-24 px-5 py-24 sm:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="✨ What can it do?"
+          eyebrow={<><Sparkles className="size-4" strokeWidth={2.5} /> What can it do?</>}
           eyebrowClass="bg-lilac"
           title="One chat. Your whole content routine."
           sub="Tap around. Every one of these happens right inside WhatsApp, no new app, no dashboard, no blank page."
@@ -48,12 +49,12 @@ export function Showcase() {
                   }`}
                 >
                   <span
-                    className={`grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-paper text-2xl transition-transform duration-300 ${
+                    className={`grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-paper transition-transform duration-300 ${
                       selected ? '-rotate-6' : 'group-hover:-rotate-6'
                     }`}
                     aria-hidden="true"
                   >
-                    {t.emoji}
+                    <t.icon className="size-6" strokeWidth={2.25} />
                   </span>
                   <span className="flex flex-col gap-1">
                     <span className="font-display text-xl leading-tight font-bold">{t.title}</span>

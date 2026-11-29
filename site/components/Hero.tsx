@@ -1,3 +1,4 @@
+import { Brain, Dumbbell, Palette, PenLine, Rocket, Scissors, Video } from 'lucide-react';
 import { HeroChat } from './HeroChat';
 import { Arrow, Eyebrow, Highlight, Sparkle, Squiggle } from './ui';
 import { WaitlistForm } from './WaitlistForm';
@@ -38,13 +39,13 @@ export function Hero() {
 
           <div className="flex items-center gap-3 text-sm text-ink-soft">
             <div className="flex -space-x-2">
-              {['bg-sky', 'bg-bubblegum', 'bg-leaf', 'bg-lilac'].map((c, i) => (
+              {([['bg-sky', Video], ['bg-bubblegum', Palette], ['bg-leaf', Dumbbell], ['bg-lilac', Rocket]] as const).map(([c, Icon]) => (
                 <span
                   key={c}
-                  className={`grid size-8 place-items-center rounded-full border-2 border-ink text-sm ${c}`}
+                  className={`grid size-8 place-items-center rounded-full border-2 border-ink ${c}`}
                   aria-hidden="true"
                 >
-                  {['🎥', '🎨', '💪', '🚀'][i]}
+                  <Icon className="size-4" strokeWidth={2.5} />
                 </span>
               ))}
             </div>
@@ -54,13 +55,13 @@ export function Hero() {
 
         <div className="relative mx-auto w-full max-w-[340px]">
           <FloatingSticker className="-top-4 -left-24 hidden rotate-[-8deg] bg-bubblegum sm:flex" delay={0}>
-            ✍️ Draft in your voice
+            <PenLine className="size-4" strokeWidth={2.5} /> Draft in your voice
           </FloatingSticker>
           <FloatingSticker className="top-1/3 -right-28 hidden rotate-[6deg] bg-sky sm:flex" delay={1.2}>
-            ✂️ Auto-captioned reels
+            <Scissors className="size-4" strokeWidth={2.5} /> Auto-captioned reels
           </FloatingSticker>
           <FloatingSticker className="bottom-16 -left-28 hidden rotate-[4deg] bg-leaf sm:flex" delay={2.1}>
-            🧠 Remembers your vibe
+            <Brain className="size-4" strokeWidth={2.5} /> Remembers your vibe
           </FloatingSticker>
           <Arrow className="absolute -bottom-6 -left-36 hidden h-16 w-24 -rotate-12 xl:block" />
           <Sparkle className="absolute -top-8 right-2 size-8 animate-wiggle" />

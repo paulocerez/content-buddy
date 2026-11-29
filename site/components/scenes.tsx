@@ -1,5 +1,6 @@
 'use client';
 
+import { Check, Flame, Lightbulb, Mic, Moon, Palette, PhoneOff, Scissors, Sparkles, Zap } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
@@ -58,13 +59,13 @@ const nudgeModes = {
     template: 'Hey Maya, your content check-in is here: what’s one thing a client asked you this week? Reply when you’re ready.',
     buttons: ['Let’s go', 'Not today'],
     reply: 'Let’s go',
-    follow: 'Love. Give me the messy version, a voice note is perfect 🎙️',
+    follow: 'Love. Give me the messy version, a voice note is perfect.',
   },
   weekly: {
     template: 'Hey Maya, time to plan this week’s content. You’ve got 2 ideas waiting and one half-drafted. Pick an option below.',
     buttons: ['Plan by chat', 'Call me'],
     reply: 'Call me',
-    follow: 'Ringing you now 📞 Tap the link to join, takes 10 minutes tops.',
+    follow: 'Ringing you now. Tap the link to join, takes 10 minutes tops.',
   },
 } as const;
 
@@ -117,7 +118,7 @@ export function NudgeScene() {
         <Appear delay={0.25} className="sticker -rotate-1 bg-paper p-4">
           <div className="mb-3 flex items-center justify-between">
             <span className="text-xs font-bold tracking-wider uppercase">This week</span>
-            <span className="text-sm font-bold">🔥 6-week streak</span>
+            <span className="flex items-center gap-1 text-sm font-bold"><Flame className="size-4 text-tangerine" strokeWidth={2.5} /> 6-week streak</span>
           </div>
           <div className="grid grid-cols-7 gap-1.5">
             {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => {
@@ -130,7 +131,7 @@ export function NudgeScene() {
                     transition={{ delay: 0.4 + i * 0.06, type: 'spring', stiffness: 500, damping: 18 }}
                     className={`grid size-8 place-items-center rounded-full border-2 border-ink text-xs ${posted ? 'bg-leaf' : i === 5 ? 'bg-lilac' : 'bg-cream'}`}
                   >
-                    {posted ? '✓' : i === 5 ? '😴' : ''}
+                    {posted ? <Check className="size-4" strokeWidth={3} /> : i === 5 ? <Moon className="size-3.5" strokeWidth={2.5} /> : null}
                   </motion.span>
                   <span className="text-[10px] font-semibold text-ink-soft">{d}</span>
                 </div>
@@ -167,7 +168,7 @@ export function DraftScene() {
 
       <Appear delay={0.55} className="flex items-center gap-2 self-center text-sm font-bold">
         <motion.span animate={{ rotate: [0, 15, -10, 0] }} transition={{ repeat: Infinity, duration: 2.2 }}>
-          ✨
+          <Sparkles className="size-4" strokeWidth={2.5} />
         </motion.span>
         Buddy turns it into…
       </Appear>
@@ -208,8 +209,8 @@ export function DraftScene() {
           </AnimatePresence>
         </div>
         <div className="flex flex-wrap items-center gap-2 border-t-2 border-ink/10 px-5 py-3 text-xs font-semibold text-ink-soft">
-          <span className="rounded-full bg-leaf/30 px-2.5 py-1 text-ink">Sounds like you ✓</span>
-          <span className="rounded-full bg-sun/60 px-2.5 py-1 text-ink">No hustle-speak ✓</span>
+          <span className="flex items-center gap-1 rounded-full bg-leaf/30 px-2.5 py-1 text-ink"><Check className="size-3.5" strokeWidth={3} /> Sounds like you</span>
+          <span className="flex items-center gap-1 rounded-full bg-sun/60 px-2.5 py-1 text-ink"><Check className="size-3.5" strokeWidth={3} /> No hustle-speak</span>
           <span className="ml-auto">Saved to drafts</span>
         </div>
       </Appear>
@@ -249,12 +250,12 @@ export function VideoScene() {
 
         <Appear delay={0.3} className="flex flex-col items-center gap-1">
           <motion.span
-            className="grid size-11 place-items-center rounded-full border-2 border-ink bg-sun text-xl shadow-hard-sm"
+            className="grid size-11 place-items-center rounded-full border-2 border-ink bg-sun shadow-hard-sm"
             animate={{ rotate: [0, -12, 0] }}
             transition={{ repeat: Infinity, duration: 1.6 }}
             aria-hidden="true"
           >
-            ✂️
+            <Scissors className="size-5" strokeWidth={2.5} />
           </motion.span>
         </Appear>
 
@@ -263,7 +264,7 @@ export function VideoScene() {
           <div className="relative aspect-[9/14] overflow-hidden rounded-2xl border-2 border-ink bg-gradient-to-br from-bubblegum via-tangerine to-sun shadow-hard">
             <div className="absolute inset-0 bg-dots opacity-30" />
             <div className="absolute inset-x-2 top-3 -rotate-2 rounded-lg border-2 border-ink bg-sun px-2 py-1 text-center font-display text-sm leading-tight font-extrabold sm:text-base">
-              I almost binned this sketch 😳
+              I almost binned this sketch
             </div>
             <div className="absolute inset-x-2 bottom-8 flex flex-wrap justify-center gap-x-1.5 gap-y-0.5 text-center font-display text-base leading-tight font-extrabold text-paper [text-shadow:0_2px_0_#14110F] sm:text-xl">
               {captionWords.map((w, i) => (
@@ -290,9 +291,9 @@ export function VideoScene() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.7 + i * 0.25 }}
-            className="rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold"
+            className="flex items-center gap-1 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-bold"
           >
-            <span className="text-leaf-deep">✓</span> {s}
+            <Check className="size-3.5 text-leaf-deep" strokeWidth={3} /> {s}
           </motion.span>
         ))}
       </div>
@@ -301,18 +302,19 @@ export function VideoScene() {
         <div className="flex gap-2">
           {(
             [
-              ['approve', 'Approve ✅'],
-              ['punchier', 'Make it punchier ⚡'],
+              ['approve', 'Approve', Check],
+              ['punchier', 'Make it punchier', Zap],
             ] as const
-          ).map(([k, label]) => (
+          ).map(([k, label, Icon]) => (
             <motion.button
               key={k}
               whileTap={{ scale: 0.95 }}
               onClick={() => setRevised(k)}
-              className={`flex-1 cursor-pointer rounded-2xl border-2 border-ink px-3 py-2.5 text-sm font-bold shadow-hard-sm transition-colors ${
+              className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-ink px-3 py-2.5 text-sm font-bold shadow-hard-sm transition-colors ${
                 revised === k ? 'bg-ink text-sun' : 'bg-paper hover:bg-sun'
               }`}
             >
+              <Icon className="size-4" strokeWidth={2.75} />
               {label}
             </motion.button>
           ))}
@@ -329,7 +331,7 @@ export function VideoScene() {
               <Mascot className="size-6 shrink-0" mood="wink" />
               {revised === 'approve'
                 ? 'Yay! Here’s your HD download + a caption ready to paste. Posting today?'
-                : 'On it: cutting the intro to 1 second and speeding up the sketch flips. New preview in a minute ⚡'}
+                : 'On it: cutting the intro to 1 second and speeding up the sketch flips. New preview in a minute.'}
             </motion.div>
           ) : (
             <p className="px-1 text-xs text-ink-soft">Try it: give feedback like you’d text a friend.</p>
@@ -386,11 +388,11 @@ export function CallScene() {
           )}
         </div>
         <div className="flex gap-4">
-          <span className="grid size-11 place-items-center rounded-full bg-paper/15" aria-hidden="true">
-            🎙️
+          <span className="grid size-11 place-items-center rounded-full bg-paper/15 text-paper" aria-hidden="true">
+            <Mic className="size-5" strokeWidth={2.25} />
           </span>
-          <span className="grid size-11 place-items-center rounded-full bg-[#e5484d]" aria-hidden="true">
-            📞
+          <span className="grid size-11 place-items-center rounded-full bg-[#e5484d] text-paper" aria-hidden="true">
+            <PhoneOff className="size-5" strokeWidth={2.25} />
           </span>
         </div>
       </Appear>
@@ -404,7 +406,7 @@ export function CallScene() {
             <Bubble msg={{ id: 'recap', from: 'buddy', kind: 'list', text: callRecap.text, items: callRecap.items, time: '6:14' }} />
           </Appear>
           <Appear delay={1.1} className="flex flex-col">
-            <Bubble msg={{ id: 'r2', from: 'me', kind: 'text', text: 'let’s script the invoice one 👀', time: '6:15' }} />
+            <Bubble msg={{ id: 'r2', from: 'me', kind: 'text', text: 'let’s script the invoice one', time: '6:15' }} />
           </Appear>
         </MiniChat>
         <Appear delay={1.3} className="rounded-2xl border-2 border-dashed border-ink/40 px-4 py-3 text-sm text-ink-soft">
@@ -424,7 +426,7 @@ export function MemoryScene() {
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-[1fr_1.1fr]">
       <Appear className="sticker -rotate-1 bg-paper p-5">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid size-12 place-items-center rounded-full border-2 border-ink bg-bubblegum text-xl">🎨</span>
+          <span className="grid size-12 place-items-center rounded-full border-2 border-ink bg-bubblegum"><Palette className="size-6" strokeWidth={2.25} /></span>
           <div>
             <div className="font-display text-lg font-bold">{p.name}</div>
             <div className="text-xs text-ink-soft">Brand profile · updated today</div>
@@ -470,7 +472,7 @@ export function MemoryScene() {
 
       <div className="flex flex-col gap-3">
         <Appear delay={0.2} className="flex items-center gap-2 text-sm font-bold">
-          💡 Idea board
+          <Lightbulb className="size-4" strokeWidth={2.5} /> Idea board
         </Appear>
         <div className="grid grid-cols-3 gap-2">
           {Object.entries(p.board).map(([col, items], ci) => (
