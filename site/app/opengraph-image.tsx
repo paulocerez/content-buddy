@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'Content Buddy · Your content bestie lives in WhatsApp';
+export const alt = 'Content Buddy · Your content team, in one WhatsApp chat';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           justifyContent: 'center',
           padding: 80,
-          background: '#FFF8EC',
+          background: '#FAF9F6',
           color: '#14110F',
           fontFamily: 'sans-serif',
         }}
@@ -34,11 +34,10 @@ export default function OpengraphImage() {
           </svg>
           Content Buddy
         </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 40, fontSize: 96, fontWeight: 900, lineHeight: 1, letterSpacing: -3 }}>
-          Your content&nbsp;<span style={{ background: '#FFE14D', padding: '0 12px', borderRadius: 16 }}>bestie</span>&nbsp;lives in
-          WhatsApp.
+        <div style={{ display: 'flex', flexWrap: 'wrap', marginTop: 40, fontSize: 96, fontWeight: 700, lineHeight: 1, letterSpacing: -3 }}>
+          Your content team, in one WhatsApp chat.
         </div>
-        <div style={{ display: 'flex', marginTop: 40, fontSize: 32, color: '#4A4540' }}>
+        <div style={{ display: 'flex', marginTop: 40, fontSize: 32, color: '#5F5D58' }}>
           Ideas, posts, scripts and edited videos, made with you in the chat.
         </div>
       </div>

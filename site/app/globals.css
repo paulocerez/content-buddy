@@ -1,57 +1,41 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-cream: #fff8ec;
-  --color-paper: #fffdf8;
-  --color-ink: #14110f;
-  --color-ink-soft: #4a4540;
+  --color-cream: #faf9f6;
+  --color-paper: #ffffff;
+  --color-ink: #0f0f0e;
+  --color-ink-soft: #5f5d58;
+  --color-line: #e8e6e1;
   --color-sun: #ffe14d;
-  --color-sun-deep: #ffc928;
   --color-leaf: #25d366;
   --color-leaf-deep: #128c4a;
   --color-bubble: #dcf8c6;
-  --color-chat: #efe6d8;
-  --color-bubblegum: #ff7ab6;
-  --color-lilac: #b9a7ff;
-  --color-sky: #8fd3ff;
-  --color-tangerine: #ff8a3d;
+  --color-chat: #efeae2;
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* Soft tints for icon chips and accents. */
+  --color-tint-yellow: #fff6cc;
+  --color-tint-pink: #fbe7ef;
+  --color-tint-blue: #e3f0fb;
+  --color-tint-green: #e2f6ea;
+  --color-tint-violet: #ece8fd;
+  --color-tint-orange: #fdeadb;
 
-  --shadow-hard: 4px 4px 0 0 var(--color-ink);
-  --shadow-hard-lg: 8px 8px 0 0 var(--color-ink);
-  --shadow-hard-sm: 2px 2px 0 0 var(--color-ink);
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-wiggle: wiggle 2.4s ease-in-out infinite;
-  --animate-float: float 6s ease-in-out infinite;
+  --shadow-soft: 0 1px 2px rgb(15 15 14 / 0.04), 0 8px 24px -12px rgb(15 15 14 / 0.12);
+  --shadow-lift: 0 1px 2px rgb(15 15 14 / 0.05), 0 24px 48px -20px rgb(15 15 14 / 0.25);
 
-  @keyframes marquee {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-50%);
-    }
+  --animate-marquee: marquee 48s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
   }
-  @keyframes wiggle {
-    0%,
-    100% {
-      transform: rotate(-6deg);
-    }
-    50% {
-      transform: rotate(6deg);
-    }
-  }
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
+  to {
+    transform: translateX(-50%);
   }
 }
 
@@ -73,36 +57,33 @@
     color: var(--color-ink);
   }
   :focus-visible {
-    outline: 3px solid var(--color-ink);
+    outline: 2px solid var(--color-ink);
     outline-offset: 3px;
     border-radius: 6px;
   }
 }
 
-@utility sticker {
-  border: 2px solid var(--color-ink);
-  border-radius: 1.75rem;
-  box-shadow: var(--shadow-hard);
+@utility card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  box-shadow: var(--shadow-soft);
 }
 
 @utility font-display {
   font-family: var(--font-display);
-  font-variation-settings: 'opsz' 96;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
-@utility bg-dots {
-  background-image: radial-gradient(color-mix(in oklab, var(--color-ink) 14%, transparent) 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--color-ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 @utility chat-wallpaper {
   background-color: var(--color-chat);
-  background-image:
-    radial-gradient(color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px),
-    radial-gradient(color-mix(in oklab, var(--color-ink) 5%, transparent) 1px, transparent 1px);
-  background-size: 18px 18px, 18px 18px;
-  background-position: 0 0, 9px 9px;
 }
 
 @media (prefers-reduced-motion: reduce) {

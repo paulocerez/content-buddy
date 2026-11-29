@@ -94,37 +94,37 @@ export const showcaseTabs = [
   {
     id: 'nudges',
     icon: AlarmClock,
-    title: 'Nudges, not nagging',
-    blurb: 'Friendly daily or weekly check-ins at the time you pick. One tap to start, one tap to skip.',
-    color: 'bg-sun',
+    title: 'Check-ins',
+    blurb: 'Daily or weekly check-ins at the time you choose. One tap to start, one tap to skip.',
+    color: 'bg-tint-yellow',
   },
   {
     id: 'drafts',
     icon: PenLine,
-    title: 'Ramble in, post out',
-    blurb: 'Send a voice note or a messy thought. Get a post, a thread or a script that sounds like you.',
-    color: 'bg-bubblegum',
+    title: 'Voice note to draft',
+    blurb: 'Send a voice note or a rough thought. Get a post, thread or script written in your voice.',
+    color: 'bg-tint-pink',
   },
   {
     id: 'video',
     icon: Scissors,
-    title: 'Raw clip → ready reel',
-    blurb: 'Drop in footage. Buddy finds the hook, trims the ums and burns in captions. You approve.',
-    color: 'bg-sky',
+    title: 'Clip to edited video',
+    blurb: 'Send raw footage. Buddy finds the hook, trims filler and adds captions. You review and approve.',
+    color: 'bg-tint-blue',
   },
   {
     id: 'call',
     icon: Phone,
-    title: 'Talk it out',
-    blurb: 'Stuck? Hop on a quick voice call to brainstorm. The recap and ideas land in your chat after.',
-    color: 'bg-leaf',
+    title: 'Ideation calls',
+    blurb: 'Brainstorm on a short voice call. The summary and ideas arrive in your chat afterwards.',
+    color: 'bg-tint-green',
   },
   {
     id: 'memory',
     icon: Brain,
-    title: 'It remembers you',
-    blurb: 'Your audience, your tone, your wins, your “never say this”. Every idea is saved and tracked.',
-    color: 'bg-lilac',
+    title: 'Brand memory',
+    blurb: 'Your audience, tone and topics are kept up to date. Every idea is saved and tracked.',
+    color: 'bg-tint-violet',
   },
 ] as const;
 
@@ -195,31 +195,31 @@ export const steps = [
   {
     n: '01',
     title: 'Say hi on WhatsApp',
-    body: 'No app to install, no dashboard to learn. Buddy lives in the chat app you already have open.',
-    color: 'bg-sun',
+    body: 'No app to install and no dashboard to learn. Content Buddy works inside the chat app you already use.',
+    color: 'bg-tint-yellow',
   },
   {
     n: '02',
     title: 'Tell it about you',
-    body: 'A 5-minute chat about what you do, who you’re talking to and how you sound. It keeps learning after.',
-    color: 'bg-bubblegum',
+    body: 'A five-minute conversation about your work, your audience and how you sound. It keeps learning from there.',
+    color: 'bg-tint-pink',
   },
   {
     n: '03',
-    title: 'Post more, stress less',
-    body: 'Nudges when you want them, drafts in your voice, edited videos from your raw clips. You just approve.',
-    color: 'bg-leaf',
+    title: 'Review and post',
+    body: 'Check-ins on your schedule, drafts in your voice and edited videos from your raw clips. You approve what goes out.',
+    color: 'bg-tint-green',
   },
 ];
 
 export const week = [
-  { day: 'Mon', icon: AlarmClock, title: 'Check-in', body: 'Two-minute chat → 3 fresh ideas saved', tag: 'Nudge', color: 'bg-sun' },
-  { day: 'Tue', icon: Mic, title: 'Voice note → post', body: '40s ramble becomes a LinkedIn post', tag: 'Draft', color: 'bg-bubblegum' },
-  { day: 'Wed', icon: Clapperboard, title: 'Raw clip → reel', body: '2-min take cut to a 27s captioned reel', tag: 'Video', color: 'bg-sky' },
-  { day: 'Thu', icon: MessagesSquare, title: 'Reel → thread', body: 'Same story, remixed for X', tag: 'Remix', color: 'bg-lilac' },
-  { day: 'Fri', icon: Phone, title: 'Ideation call', body: '12-min brainstorm → 4 ideas + recap', tag: 'Call', color: 'bg-leaf' },
-  { day: 'Sat', icon: Moon, title: 'Rest day', body: 'Buddy stays quiet. You touch grass.', tag: 'Off', color: 'bg-paper' },
-  { day: 'Sun', icon: CalendarDays, title: 'Weekly plan', body: 'Next week’s 3 posts, lined up', tag: 'Plan', color: 'bg-tangerine' },
+  { day: 'Mon', icon: AlarmClock, title: 'Check-in', body: 'Two-minute chat, three ideas saved', tag: 'Nudge', color: 'bg-tint-yellow' },
+  { day: 'Tue', icon: Mic, title: 'Voice note → post', body: '40s ramble becomes a LinkedIn post', tag: 'Draft', color: 'bg-tint-pink' },
+  { day: 'Wed', icon: Clapperboard, title: 'Raw clip → reel', body: '2-min take cut to a 27s captioned reel', tag: 'Video', color: 'bg-tint-blue' },
+  { day: 'Thu', icon: MessagesSquare, title: 'Reel → thread', body: 'Same story, remixed for X', tag: 'Remix', color: 'bg-tint-violet' },
+  { day: 'Fri', icon: Phone, title: 'Ideation call', body: '12-min brainstorm → 4 ideas + recap', tag: 'Call', color: 'bg-tint-green' },
+  { day: 'Sat', icon: Moon, title: 'Rest day', body: 'No nudges. Buddy stays quiet.', tag: 'Off', color: 'bg-cream' },
+  { day: 'Sun', icon: CalendarDays, title: 'Weekly plan', body: 'Next week’s 3 posts, lined up', tag: 'Plan', color: 'bg-tint-orange' },
 ];
 
 export const personas = [
@@ -229,8 +229,7 @@ export const personas = [
     name: 'Jo, travel vlogger',
     quote: 'Turns my 40 minutes of b-roll into three shorts before my coffee’s cold.',
     sample: '“The €4 train that beat my €90 flight”',
-    color: 'bg-sky',
-    rotate: '-rotate-2',
+    color: 'bg-tint-blue',
   },
   {
     who: 'Coaches',
@@ -238,8 +237,7 @@ export const personas = [
     name: 'Amara, run coach',
     quote: 'I voice-note after sessions and it hands me tomorrow’s post.',
     sample: '“Why your easy runs should feel boring”',
-    color: 'bg-leaf',
-    rotate: 'rotate-1',
+    color: 'bg-tint-green',
   },
   {
     who: 'Freelancers',
@@ -247,8 +245,7 @@ export const personas = [
     name: 'Maya, brand designer',
     quote: 'It knows I hate hustle-speak. The drafts actually sound like me.',
     sample: '“I almost binned the sketch that made a client cry”',
-    color: 'bg-bubblegum',
-    rotate: '-rotate-1',
+    color: 'bg-tint-pink',
   },
   {
     who: 'Founders',
@@ -256,8 +253,7 @@ export const personas = [
     name: 'Leo, coffee startup',
     quote: 'Finally posting about what we ship instead of just shipping it.',
     sample: '“We changed one word on checkout. Signups +18%.”',
-    color: 'bg-sun',
-    rotate: 'rotate-2',
+    color: 'bg-tint-yellow',
   },
   {
     who: 'Small shops',
@@ -265,8 +261,7 @@ export const personas = [
     name: 'Priya, ceramics studio',
     quote: 'Kiln-opening videos go out the same day now. Customers love it.',
     sample: '“Opening the kiln: 3 survived, 1 did not”',
-    color: 'bg-lilac',
-    rotate: '-rotate-2',
+    color: 'bg-tint-violet',
   },
 ];
 

@@ -1,38 +1,32 @@
-import { CalendarDays } from 'lucide-react';
 import { week } from '@/lib/demo-content';
 import { Reveal } from './Reveal';
-import { SectionHeading } from './ui';
+import { IconChip, SectionHeading } from './ui';
 
 export function WeekTimeline() {
   return (
-    <section className="overflow-hidden px-5 py-24 sm:px-8 md:py-32">
+    <section className="px-5 py-24 sm:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           align="left"
-          eyebrow={<><CalendarDays className="size-4" strokeWidth={2.5} /> A week with Buddy</>}
-          eyebrowClass="bg-sky"
-          title={
-            <>
-              From “I should post more” to <span className="text-leaf-deep">actually posting</span>.
-            </>
-          }
-          sub="Here’s what a normal week can look like. Swipe through it."
+          eyebrow="A typical week"
+          title="From “I should post more” to posting consistently."
+          sub="A realistic week with Content Buddy, a few minutes a day."
         />
-      </div>
-      <div className="mx-auto mt-12 max-w-6xl">
-        <ul className="-mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pt-2 pb-8 [scrollbar-width:none] sm:-mx-8 sm:px-8">
+        <ul className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
           {week.map((d, i) => (
-            <li key={d.day} className="w-[230px] shrink-0 snap-start">
-              <Reveal delay={i * 0.06} rotate={i % 2 ? 1.5 : -1.5} className={`sticker flex h-full flex-col gap-3 p-5 ${d.color}`}>
+            <li key={d.day}>
+              <Reveal delay={i * 0.05} className="card flex h-full flex-col gap-4 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-display text-3xl font-extrabold">{d.day}</span>
-                  <span className="rounded-full border-2 border-ink bg-paper px-2 py-0.5 text-xs font-bold">{d.tag}</span>
+                  <span className="text-sm font-semibold">{d.day}</span>
+                  <span className="text-[11px] text-ink-soft">{d.tag}</span>
                 </div>
-                <span className="grid size-12 place-items-center rounded-2xl border-2 border-ink bg-paper" aria-hidden="true">
-                  <d.icon className="size-6" strokeWidth={2.25} />
-                </span>
-                <h3 className="font-display text-xl font-bold">{d.title}</h3>
-                <p className="text-sm text-ink/80">{d.body}</p>
+                <IconChip className={d.color}>
+                  <d.icon className="size-5" strokeWidth={1.75} />
+                </IconChip>
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-sm font-semibold">{d.title}</h3>
+                  <p className="text-[13px] leading-snug text-ink-soft">{d.body}</p>
+                </div>
               </Reveal>
             </li>
           ))}

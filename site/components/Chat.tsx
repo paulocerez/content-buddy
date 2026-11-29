@@ -16,11 +16,11 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`relative w-full max-w-[340px] rounded-[2.8rem] border-[3px] border-ink bg-ink p-2.5 shadow-hard-lg ${className}`}
+      className={`relative w-full max-w-[340px] rounded-[2.8rem] border border-ink/80 bg-ink p-2.5 shadow-lift ring-1 ring-ink/5 ${className}`}
     >
       <div className="relative flex h-full flex-col overflow-hidden rounded-[2.2rem] bg-paper">
         <div className="absolute top-2 left-1/2 z-20 h-5 w-24 -translate-x-1/2 rounded-full bg-ink" />
-        <div className="relative z-10 flex items-center gap-3 border-b-2 border-ink/10 bg-paper px-4 pt-10 pb-3">
+        <div className="relative z-10 flex items-center gap-3 border-b border-line bg-paper px-4 pt-10 pb-3">
           <span className="text-xl leading-none text-ink/60" aria-hidden="true">
             ‹
           </span>
@@ -31,7 +31,7 @@ export function PhoneFrame({
           </div>
         </div>
         <div className="chat-wallpaper relative flex min-h-0 flex-1 flex-col">{children}</div>
-        <div className="flex items-center gap-2 border-t-2 border-ink/10 bg-paper px-3 py-2.5">
+        <div className="flex items-center gap-2 border-t border-line bg-paper px-3 py-2.5">
           <div className="flex-1 rounded-full bg-cream px-4 py-2 text-xs text-ink/40">Message</div>
           <div className="grid size-8 place-items-center rounded-full bg-leaf text-paper" aria-hidden="true">
             <MicIcon className="size-4" />
@@ -92,12 +92,11 @@ export function Bubble({ msg, onTap }: { msg: ChatMessage; onTap?: (label: strin
     return (
       <div className="flex max-w-[86%] flex-col gap-1 self-start">
         <div className={`${bubbleBase} self-start rounded-tl-md bg-paper p-1.5`}>
-          <div className="relative aspect-[9/12] w-48 overflow-hidden rounded-xl bg-gradient-to-br from-bubblegum via-tangerine to-sun">
-            <div className="absolute inset-0 bg-dots opacity-40" />
-            <div className="absolute inset-x-2 top-3 rounded-md bg-ink px-2 py-1 text-center font-display text-[13px] leading-tight font-extrabold text-sun">
+          <div className="relative aspect-[9/12] w-48 overflow-hidden rounded-xl bg-gradient-to-b from-[#3b3a37] to-[#151514]">
+            <div className="absolute inset-x-2 top-3 rounded-md bg-sun px-2 py-1 text-center text-[13px] leading-tight font-semibold text-ink">
               {msg.hook}
             </div>
-            <div className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-ink bg-paper/90">
+            <div className="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-paper/90">
               <svg viewBox="0 0 24 24" className="ml-0.5 size-4" fill="#14110F" aria-hidden="true">
                 <path d="M8 5v14l11-7z" />
               </svg>

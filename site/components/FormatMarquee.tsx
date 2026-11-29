@@ -1,16 +1,18 @@
 import { formats } from '@/lib/demo-content';
-import { Sparkle } from './ui';
 
 export function FormatMarquee() {
   const row = [...formats, ...formats];
   return (
-    <section aria-label="Formats Content Buddy writes" className="relative -rotate-1 border-y-2 border-ink bg-ink py-4 text-sun">
-      <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]">
-        <ul className="flex shrink-0 animate-marquee items-center gap-8 pr-8 font-display text-2xl font-bold whitespace-nowrap sm:text-3xl">
+    <section aria-label="Formats Content Buddy writes" className="border-y border-line bg-paper py-6">
+      <p className="mb-4 text-center text-xs font-medium tracking-[0.14em] text-ink-soft uppercase">
+        One conversation, every format
+      </p>
+      <div className="flex overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+        <ul className="flex shrink-0 animate-marquee items-center gap-12 pr-12 text-lg font-medium whitespace-nowrap text-ink/70">
           {row.map((f, i) => (
-            <li key={`${f}-${i}`} className="flex items-center gap-8" aria-hidden={i >= formats.length}>
+            <li key={`${f}-${i}`} className="flex items-center gap-12" aria-hidden={i >= formats.length}>
               {f}
-              <Sparkle className="size-5" color={['#FFE14D', '#FF7AB6', '#25D366', '#B9A7FF'][i % 4]} />
+              <span className="size-1 rounded-full bg-ink/25" />
             </li>
           ))}
         </ul>
