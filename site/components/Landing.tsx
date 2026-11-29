@@ -1,186 +1,237 @@
 'use client';
 
-import { ArrowRight, ArrowUp, Check, Play } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useId, useState, type FormEvent } from 'react';
-import { examples, outputs, type Example } from '@/lib/demo-content';
-import { Mascot } from './ui';
-import { Waveform } from './Waveform';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Doodle, Scribble, Sketch, SketchMascot } from './sketch';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function useCycle(length: number, ms: number) {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    const t = setInterval(() => setI((n) => (n + 1) % length), ms);
-    return () => clearInterval(t);
-  }, [length, ms, reduce]);
-  return i;
-}
+const SUGGESTIONS = [
+  'a client cried at my logo reveal because of a sketch i almost deleted',
+  'we shipped a feature nobody asked for and it became our most used one',
+  'ran my first 10k today after being sick all winter',
+];
 
-/* ---------------------------------------------------------------- tagline */
+type Msg = { id: number; from: 'buddy' | 'me'; text: string; pending?: boolean };
 
-function RotatingWord() {
-  const i = useCycle(outputs.length, 2200);
+/* ------------------------------------------------------------------ demo */
+
+function Bubble({ msg, index, onCopy }: { msg: Msg; index: number; onCopy?: () => void }) {
+  const mine = msg.from === 'me';
   return (
-    <motion.span layout className="relative inline-flex align-bottom">
-      <span className="absolute inset-x-[-0.08em] bottom-[0.08em] h-[0.42em] rounded-sm bg-sun" aria-hidden="true" />
-      <span className="relative inline-flex overflow-hidden pr-[0.06em]">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={outputs[i]}
-            initial={{ y: '90%', opacity: 0 }}
-            animate={{ y: '0%', opacity: 1 }}
-            exit={{ y: '-90%', opacity: 0 }}
-            transition={{ duration: 0.5, ease }}
-            className="inline-block"
-          >
-            {outputs[i]}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-    </motion.span>
-  );
-}
-
-/* ------------------------------------------------------------ in → out demo */
-
-function Input({ input }: { input: Example['input'] }) {
-  const base = 'rounded-[18px] rounded-br-md bg-sun px-3 py-2.5 text-left text-ink';
-  if (input.kind === 'voice')
-    return (
-      <div className={`${base} flex w-52 items-center gap-2.5`}>
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-ink text-sun">
-          <Play className="ml-0.5 size-3 fill-current" strokeWidth={0} />
-        </span>
-        <Waveform bars={18} className="h-6 flex-1" barClass="bg-ink/70" />
-        <span className="font-mono text-[10px] text-ink/60">0:{input.seconds}</span>
-      </div>
-    );
-  if (input.kind === 'clip')
-    return (
-      <div className={`${base} flex w-52 items-center gap-2.5`}>
-        <span className="grid h-10 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-b from-[#7b766a] to-[#3a3731]">
-          <Play className="size-3 fill-sun text-sun" strokeWidth={0} />
-        </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-[13px] font-semibold">{input.name}</span>
-          <span className="font-mono text-[10px] text-ink/60">{input.length} · raw</span>
-        </span>
-      </div>
-    );
-  return <div className={`${base} w-52 text-[13px] leading-snug`}>{input.text}</div>;
-}
-
-function Output({ output }: { output: Example['output'] }) {
-  return (
-    <div className="w-64 rounded-2xl border border-line bg-paper p-3.5 text-left shadow-card">
-      <div className="mb-2 flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-muted uppercase">
-        <span className="size-1.5 rounded-full bg-sun-deep" />
-        {output.label}
-      </div>
-      {output.kind === 'post' ? (
-        <>
-          <p className="text-[13px] leading-snug font-semibold">{output.hook}</p>
-          <p className="mt-1 text-[12px] leading-snug text-ink/60">{output.body}</p>
-        </>
-      ) : output.kind === 'reel' ? (
-        <div className="flex items-center gap-3">
-          <div className="relative aspect-[9/14] w-14 shrink-0 overflow-hidden rounded-lg bg-gradient-to-b from-[#4a473f] to-[#0f0f0e]">
-            <span className="absolute inset-x-1 top-1 rounded-sm bg-sun px-0.5 text-center text-[6px] leading-tight font-bold">
-              {output.hook}
+    <motion.li
+      initial={{ opacity: 0, y: 10, rotate: mine ? 1 : -1 }}
+      animate={{ opacity: 1, y: 0, rotate: 0 }}
+      transition={{ duration: 0.35, ease }}
+      className={`flex max-w-[88%] items-end gap-2 ${mine ? 'self-end' : 'self-start'}`}
+    >
+      {!mine ? <SketchMascot className="mb-1 size-8 shrink-0" /> : null}
+      <div className="flex flex-col gap-1">
+        <Sketch kind="box" seed={20 + index} radius={18} strokeWidth={2} className="px-4 py-2.5">
+          {msg.pending && !msg.text ? (
+            <span className="inline-flex items-center gap-1 text-pencil">
+              writing
+              {[0, 1, 2].map((i) => (
+                <motion.span key={i} animate={{ opacity: [0.2, 1, 0.2] }} transition={{ duration: 1, repeat: Infinity, delay: i * 0.2 }}>
+                  .
+                </motion.span>
+              ))}
             </span>
-            <span className="absolute inset-x-1 bottom-1.5 text-center text-[7px] leading-tight font-bold text-paper">
-              {output.caption}
-            </span>
-          </div>
-          <p className="text-[12px] leading-snug text-ink/70">
-            hook up front, ums trimmed, captions burned in. <span className="font-semibold text-ink">approve?</span>
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-1.5">
-          {output.lines.map((l) => (
-            <p key={l} className="text-[12px] leading-snug first:font-semibold first:text-ink text-ink/70">
-              {l}
-            </p>
-          ))}
-        </div>
-      )}
-    </div>
+          ) : (
+            <span className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.text}</span>
+          )}
+        </Sketch>
+        {onCopy ? (
+          <button onClick={onCopy} className="self-start px-2 text-[13px] text-pencil underline decoration-dashed underline-offset-4 hover:text-ink">
+            copy post
+          </button>
+        ) : null}
+        {mine ? <span className="self-end px-2 text-[12px] text-pencil">you</span> : null}
+      </div>
+    </motion.li>
   );
 }
 
 function Demo() {
-  const i = useCycle(examples.length, 3600);
-  const ex = examples[i]!;
+  const [msgs, setMsgs] = useState<Msg[]>([
+    {
+      id: 0,
+      from: 'buddy',
+      text: 'hey, i’m buddy. tell me something that happened this week, messy is fine. i’ll turn it into a post.',
+    },
+  ]);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState<number | null>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const nextId = useRef(1);
+
+  useEffect(() => {
+    list.current?.scrollTo({ top: list.current.scrollHeight, behavior: 'smooth' });
+  }, [msgs]);
+
+  async function send(text: string) {
+    const clean = text.trim();
+    if (!clean || busy) return;
+    const meId = nextId.current++;
+    const botId = nextId.current++;
+    setInput('');
+    setBusy(true);
+    setMsgs((m) => [...m, { id: meId, from: 'me', text: clean }, { id: botId, from: 'buddy', text: '', pending: true }]);
+    const update = (fn: (t: string) => string, pending = true) =>
+      setMsgs((m) => m.map((x) => (x.id === botId ? { ...x, text: fn(x.text), pending } : x)));
+
+    try {
+      const res = await fetch('/api/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: clean }),
+      });
+      if (!res.ok || !res.body) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        update(() => data.error ?? 'something went wrong. try again?', false);
+        return;
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const chunk = decoder.decode(value, { stream: true });
+        update((t) => t + chunk);
+      }
+      update((t) => t, false);
+    } catch {
+      update(() => 'couldn’t reach buddy. check your connection and try again?', false);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const started = msgs.length > 1;
+
   return (
-    <div className="flex h-[210px] items-center justify-center sm:h-[150px]" aria-label="Examples of what Content Buddy makes">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={ex.id}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.4, ease }}
-          className="flex flex-col items-center gap-2.5 sm:flex-row sm:gap-5"
-        >
-          <Input input={ex.input} />
-          <motion.span
-            initial={{ x: -6, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ delay: 0.25, duration: 0.4 }}
-            className="hidden text-muted sm:block"
-          >
-            <ArrowRight className="size-5" strokeWidth={1.75} />
-          </motion.span>
-          <motion.div initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45, duration: 0.45, ease }}>
-            <Output output={ex.output} />
-          </motion.div>
-        </motion.div>
-      </AnimatePresence>
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="flex items-center justify-between px-5 pt-4 pb-2 text-[13px] text-pencil sm:px-7">
+        <span>live demo · this is the real thing</span>
+        <span className="hidden sm:inline">in whatsapp it also does reels, threads &amp; scripts</span>
+      </div>
+
+      <ul ref={list} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 py-3 sm:px-7" aria-live="polite">
+        {msgs.map((m, i) => (
+          <Bubble
+            key={m.id}
+            msg={m}
+            index={i}
+            onCopy={
+              m.from === 'buddy' && i > 0 && !m.pending && m.text
+                ? () => {
+                    void navigator.clipboard?.writeText(m.text);
+                    setCopied(m.id);
+                    setTimeout(() => setCopied(null), 1500);
+                  }
+                : undefined
+            }
+          />
+        ))}
+        <AnimatePresence>
+          {!started ? (
+            <motion.li exit={{ opacity: 0 }} className="flex flex-wrap gap-2 pl-10">
+              {SUGGESTIONS.map((s, i) => (
+                <button key={s} onClick={() => void send(s)} className="text-left">
+                  <Sketch kind="pill" seed={40 + i} strokeWidth={1.6} className="px-3.5 py-1.5 text-[13px] transition-transform hover:-rotate-1">
+                    {s}
+                  </Sketch>
+                </button>
+              ))}
+            </motion.li>
+          ) : null}
+        </AnimatePresence>
+      </ul>
+      {copied !== null ? (
+        <span className="sr-only" role="status">
+          post copied
+        </span>
+      ) : null}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void send(input);
+        }}
+        className="flex items-center gap-3 px-4 pt-2 pb-4 sm:px-6"
+      >
+        <Sketch kind="box" seed={60} radius={20} strokeWidth={2} className="min-w-0 flex-1" innerClassName="relative flex">
+          <label htmlFor="ramble" className="sr-only">
+            Tell buddy what happened
+          </label>
+          <input
+            id="ramble"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            maxLength={500}
+            placeholder="ramble here… what happened this week?"
+            className="w-full bg-transparent px-4 py-3 text-[16px] outline-none placeholder:text-pencil/70"
+          />
+        </Sketch>
+        <button type="submit" disabled={busy || !input.trim()} className="shrink-0 disabled:opacity-40" aria-label="Send">
+          <Sketch kind="pill" seed={61} strokeWidth={2.2} className="px-4 py-2.5 font-marker text-xl">
+            send →
+          </Sketch>
+        </button>
+      </form>
     </div>
   );
 }
 
-/* --------------------------------------------------------------------- CTA */
+/* ------------------------------------------------------------------- CTA */
 
 function WhatsAppGlyph({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.16.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z" />
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z" />
+      <path d="M9 9.2c.2 2.6 2.4 4.9 5 5.4l1-1.3 1.9.9c-.3 1.3-1.4 2-2.6 1.8-3.4-.6-6-3.3-6.4-6.6-.1-1.2.6-2.2 1.8-2.5l.9 1.9z" />
     </svg>
   );
 }
 
 function StartButton({ link }: { link: string }) {
   return (
-    <div className="flex flex-col items-center gap-2.5">
-      <motion.a
-        href={link}
-        target="_blank"
-        rel="noopener noreferrer"
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.97 }}
-        className="btn-sun inline-flex items-center gap-2.5 rounded-full px-7 py-3.5 text-lg font-medium"
-      >
-        <WhatsAppGlyph className="size-5" />
-        start on whatsapp
-      </motion.a>
-      <span className="text-[13px] text-muted">free during the beta · no app to install</span>
+    <div className="flex items-center gap-4">
+      <Doodle kind="arrow-right" className="hidden h-9 w-20 -rotate-6 sm:block" />
+      <div className="flex flex-col items-center gap-1">
+        <motion.a href={link} target="_blank" rel="noopener noreferrer" whileHover={{ rotate: -1.5, scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+          <Sketch
+            kind="pill"
+            seed={80}
+            strokeWidth={3}
+            innerClassName="relative flex items-center gap-2.5"
+            className="px-7 py-3 font-marker text-[1.75rem] leading-none"
+          >
+            <WhatsAppGlyph className="size-7" />
+            start on whatsapp
+          </Sketch>
+        </motion.a>
+        <span className="text-[13px] text-pencil">free during the beta · no app to install</span>
+      </div>
     </div>
   );
 }
 
-type Status = 'idle' | 'sending' | 'done' | 'error';
-
 /** Fallback when no WhatsApp number is configured: email waitlist. */
 function Waitlist() {
-  const [status, setStatus] = useState<Status>('idle');
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done' | 'error'>('idle');
   const [error, setError] = useState('');
-  const inputId = useId();
+  const id = useId();
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -202,85 +253,78 @@ function Waitlist() {
   }
 
   return (
-    <div className="flex w-full max-w-sm flex-col items-center gap-2.5">
-      <form onSubmit={submit} className="flex w-full items-center gap-1.5 rounded-full border border-line bg-paper p-1.5 pl-5 shadow-card">
-        <label htmlFor={inputId} className="sr-only">
-          Email address
-        </label>
-        <input
-          id={inputId}
-          name="email"
-          type="email"
-          required
-          autoComplete="email"
-          disabled={status === 'done'}
-          placeholder={status === 'done' ? 'you’re on the list' : 'your email'}
-          className="min-w-0 flex-1 bg-transparent py-2 text-[16px] outline-none placeholder:text-muted"
-        />
-        <input name="company" type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-        <button
-          type="submit"
-          aria-label="Join the waitlist"
-          disabled={status === 'sending' || status === 'done'}
-          className="btn-sun grid size-10 shrink-0 cursor-pointer place-items-center rounded-full"
-        >
-          {status === 'done' ? <Check className="size-5" strokeWidth={2.75} /> : <ArrowUp className="size-5" strokeWidth={2.75} />}
+    <div className="flex flex-col items-center gap-1">
+      <form onSubmit={submit} className="flex items-center gap-3">
+        <Sketch kind="box" seed={90} radius={20} innerClassName="relative flex">
+          <label htmlFor={id} className="sr-only">
+            Email address
+          </label>
+          <input
+            id={id}
+            name="email"
+            type="email"
+            required
+            disabled={status === 'done'}
+            placeholder={status === 'done' ? 'you’re on the list!' : 'your email'}
+            className="w-56 bg-transparent px-4 py-2.5 text-[16px] outline-none placeholder:text-pencil/70 sm:w-72"
+          />
+          <input name="company" type="text" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+        </Sketch>
+        <button type="submit" disabled={status === 'sending' || status === 'done'}>
+          <Sketch kind="pill" seed={91} strokeWidth={3} className="px-5 py-2 font-marker text-2xl">
+            {status === 'done' ? 'done ✓' : 'join'}
+          </Sketch>
         </button>
       </form>
-      <span className={`text-[13px] ${status === 'error' ? 'font-medium text-[#b42318]' : 'text-muted'}`} role={status === 'error' ? 'alert' : undefined}>
-        {status === 'error' ? error : status === 'done' ? 'we’ll message you when your spot opens' : 'free during the beta · join the waitlist'}
+      <span className={`text-[13px] ${status === 'error' ? 'text-[#b42318]' : 'text-pencil'}`} role={status === 'error' ? 'alert' : undefined}>
+        {status === 'error' ? error : 'free during the beta · we’ll invite you on whatsapp'}
       </span>
     </div>
   );
 }
 
-/* -------------------------------------------------------------------- page */
+/* ------------------------------------------------------------------ page */
 
 export function Landing({ whatsappLink }: { whatsappLink: string | null }) {
   return (
-    <div className="relative flex h-dvh flex-col overflow-hidden">
-      <div
-        className="pointer-events-none absolute top-[-30%] left-1/2 h-[70%] w-[90%] -translate-x-1/2 rounded-full bg-sun/25 blur-[120px]"
-        aria-hidden="true"
-      />
-
-      <header className="relative flex items-center justify-between px-5 py-5 sm:px-8">
-        <span className="flex items-center gap-2 text-[15px] font-medium">
-          <Mascot className="size-7" />
+    <div className="flex h-dvh flex-col overflow-hidden bg-paper">
+      <header className="flex items-center justify-between px-5 pt-4 sm:px-8">
+        <span className="flex items-center gap-2 font-marker text-2xl">
+          <SketchMascot className="size-9" />
           content buddy
         </span>
-        <span className="flex items-center gap-2 text-[13px] text-muted">
-          <span className="size-1.5 rounded-full bg-leaf" />
+        <Sketch kind="circle" seed={9} strokeWidth={1.8} className="px-3 py-1 text-[13px]">
           now in beta
-        </span>
+        </Sketch>
       </header>
 
-      <main className="relative flex min-h-0 flex-1 flex-col items-center justify-center px-5 text-center">
+      <main className="flex min-h-0 flex-1 flex-col items-center gap-4 px-4 pt-2 pb-3 sm:px-8 [@media(min-height:760px)]:gap-6">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease }}
-          className="flex flex-col items-center"
+          transition={{ duration: 0.5, ease }}
+          className="flex flex-col items-center text-center"
         >
-          <h1 className="text-[clamp(3.2rem,min(11vw,13dvh),7.5rem)] leading-none font-medium tracking-[-0.045em]">content buddy</h1>
-          <p className="mt-4 text-[clamp(1.6rem,min(4.4vw,5.5dvh),2.6rem)] leading-tight tracking-[-0.02em]">
+          <h1 className="font-marker text-[clamp(2.8rem,min(8vw,10dvh),5.5rem)] leading-[0.95]">
             ramble in.{' '}
-            <span className="font-serif italic">
-              <RotatingWord /> out.
+            <span className="relative inline-block">
+              post out.
+              <Scribble className="absolute -bottom-2 left-0 h-3 w-full" />
             </span>
+          </h1>
+          <p className="mt-3 max-w-xl text-[16px] text-pencil sm:text-lg">
+            content buddy lives in your whatsapp and turns voice notes and messy thoughts into posts. try it ↓
           </p>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-ink/60">
-            an ai buddy that lives in your whatsapp and turns voice notes and raw clips into posts and reels.
-          </p>
-          <div className="mt-9">{whatsappLink ? <StartButton link={whatsappLink} /> : <Waitlist />}</div>
         </motion.div>
 
-        <div className="mt-8 [@media(max-height:700px)]:hidden">
+        <Sketch kind="frame" seed={5} strokeWidth={3} className="min-h-0 w-full max-w-3xl flex-1" innerClassName="relative block h-full">
           <Demo />
-        </div>
+        </Sketch>
+
+        <div className="pt-1">{whatsappLink ? <StartButton link={whatsappLink} /> : <Waitlist />}</div>
       </main>
 
-      <footer className="relative flex items-center justify-between px-5 py-4 text-xs text-muted sm:px-8">
+      <footer className="flex items-center justify-between px-5 pb-3 text-[12px] text-pencil sm:px-8">
         <span>© {new Date().getFullYear()} content buddy</span>
         <span className="hidden sm:inline">only sees what you send it. never your other chats.</span>
       </footer>

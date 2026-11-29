@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Instrument_Serif, Inter } from 'next/font/google';
+import { Caveat_Brush, Kalam } from 'next/font/google';
 import { Providers } from '@/components/Providers';
 import { site, siteUrl } from '@/lib/site';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const serif = Instrument_Serif({ subsets: ['latin'], weight: '400', style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
+const marker = Caveat_Brush({ subsets: ['latin'], weight: '400', variable: '--nf-marker', display: 'swap' });
+const hand = Kalam({ subsets: ['latin'], weight: ['300', '400', '700'], variable: '--nf-hand', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${serif.variable}`}>
+    <html lang="en" className={`${marker.variable} ${hand.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>
