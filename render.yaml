@@ -63,5 +63,5 @@ envVarGroups:
         sync: false
       - key: LIVEKIT_API_SECRET
         sync: false
-      - key: CARTESIA_API_KEY
+      - key: ELEVENLABS_API_KEY
         sync: false

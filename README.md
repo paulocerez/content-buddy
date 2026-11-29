@@ -16,7 +16,7 @@ WhatsApp Cloud API ──webhook──▶ web (Express)  ──BullMQ──▶ w
                                  │                           ├─ checkins     15-min scheduler → compose (Claude) → text/template
                                  ▼                           └─ voice-post   call transcript → recap + ideas → WhatsApp
                               Neon Postgres (Drizzle)  ·  Redis  ·  Cloudflare R2
-LiveKit Cloud ◀──dispatch── voice agent process (Deepgram STT → Claude → Cartesia TTS)
+LiveKit Cloud ◀──dispatch── voice agent process (Deepgram STT → Claude → ElevenLabs TTS)
 ```
 
 Three processes from one codebase: `src/server.ts`, `src/worker.ts`, `src/voice/agent.ts`.

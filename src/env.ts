@@ -48,7 +48,12 @@ const schema = z.object({
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   LIVEKIT_AGENT_NAME: z.string().default('content-buddy-ideation'),
-  CARTESIA_API_KEY: z.string().optional(),
+  /** ElevenLabs TTS for voice calls. */
+  ELEVENLABS_API_KEY: z.string().optional(),
+  /** Empty = the plugin's default voice. Pick one in the ElevenLabs voice library. */
+  ELEVENLABS_VOICE_ID: z.string().optional(),
+  /** Low-latency multilingual model suited to live calls. */
+  ELEVENLABS_MODEL: z.string().default('eleven_flash_v2_5'),
 
   // Binaries
   FFMPEG_PATH: z.string().default('ffmpeg'),

@@ -16,8 +16,8 @@ import {
   voice,
 } from '@livekit/agents';
 import * as anthropic from '@livekit/agents-plugin-anthropic';
-import * as cartesia from '@livekit/agents-plugin-cartesia';
 import * as deepgram from '@livekit/agents-plugin-deepgram';
+import * as elevenlabs from '@livekit/agents-plugin-elevenlabs';
 import * as silero from '@livekit/agents-plugin-silero';
 import { z } from 'zod';
 import { createIdea, listIdeas } from '../content/repository.js';
@@ -96,7 +96,11 @@ export default defineAgent({
         language: founder.language === 'en' ? 'en' : 'multi',
       }),
       llm: new anthropic.LLM({ model: env.VOICE_LLM_MODEL, maxTokens: 1024 }),
-      tts: new cartesia.TTS({ model: 'sonic-3' }),
+      tts: new elevenlabs.TTS({
+        apiKey: env.ELEVENLABS_API_KEY,
+        model: env.ELEVENLABS_MODEL,
+        ...(env.ELEVENLABS_VOICE_ID ? { voiceId: env.ELEVENLABS_VOICE_ID } : {}),
+      }),
       ttsTextTransforms: ['filter_markdown', 'filter_emoji'],
     });
 
