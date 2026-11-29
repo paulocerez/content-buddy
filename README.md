@@ -38,7 +38,8 @@ The public landing page is a separate Next.js app in [`site/`](site/README.md).
 ### Notable design choices
 
 - **Single business number**; founders are identified by WhatsApp id and are
-  invite-only (`npm run founder:invite` or `FOUNDER_ALLOWLIST`).
+  invite-only (`npm run founder:invite` or `FOUNDER_ALLOWLIST`), unless `OPEN_SIGNUP=true`, which lets
+  anyone who messages the number (e.g. from the landing-page button) start onboarding.
 - **Webhook acks fast**: events are deduped in `wa_webhook_events` and processed
   in the worker. Bursts of messages are folded into one agent turn (6s debounce).
 - **Agent** uses the Anthropic Messages API tool runner with `claude-sonnet-5-5`

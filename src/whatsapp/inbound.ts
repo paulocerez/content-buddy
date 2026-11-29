@@ -68,7 +68,7 @@ function allowlisted(waId: string): boolean {
     .includes(waId);
 }
 
-/** Find or admit the sender. Unknown, non-allowlisted numbers get one polite reply. */
+/** Find or admit the sender. Unless OPEN_SIGNUP is on, unknown non-allowlisted numbers get one polite reply. */
 async function resolveFounder(waId: string, profileName?: string): Promise<Founder | null> {
   const existing = await getFounderByWaId(waId);
   if (existing) {
@@ -82,7 +82,7 @@ async function resolveFounder(waId: string, profileName?: string): Promise<Found
     }
     return existing;
   }
-  if (allowlisted(waId)) {
+  if (env.OPEN_SIGNUP || allowlisted(waId)) {
     return createFounder({ waId, name: profileName, status: 'onboarding' });
   }
   const alreadyReplied = await db.query.waMessages.findFirst({

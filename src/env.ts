@@ -23,6 +23,11 @@ const schema = z.object({
   WHATSAPP_TEMPLATE_LANGUAGE: z.string().default('en'),
   /** Comma-separated E.164 digits (no +) allowed to self-onboard. Empty = invite-only via DB. */
   FOUNDER_ALLOWLIST: z.string().default(''),
+  /** When true, any number that messages the business number starts onboarding (public signup). */
+  OPEN_SIGNUP: z
+    .string()
+    .default('false')
+    .transform((v) => ['1', 'true', 'yes', 'on'].includes(v.trim().toLowerCase())),
   /** Alert the founder whose chat produces this many free-tier messages in a month (Meta: 1,000 free, shared). 0 = off. */
   FREE_TIER_ALERT_THRESHOLD: z.coerce.number().default(950),
 
