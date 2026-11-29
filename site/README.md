@@ -13,7 +13,7 @@ npm run lint && npm run typecheck
 
 - **Single view, no scrolling.** The whole page is `components/Landing.tsx`: a headline, a looping example chat, and a message-style compose bar that is the waitlist form (your email lands in the chat and Buddy replies).
 - **Chat script** lives in `lib/demo-content.ts`.
-- **Design tokens** (brand yellow, Inter + Instrument Serif, bubble shadow, paper grain) are in `app/globals.css`.
+- **Design tokens** (signal yellow + ink, Inter + Instrument Serif, paper grain, ticker keyframes) are in `app/globals.css`. Headline words and ticker items are in `lib/demo-content.ts`.
 - **Waitlist**: `POST /api/waitlist` (`app/api/waitlist/route.ts`). With `RESEND_API_KEY` and
   `RESEND_SEGMENT_ID` set it adds the email as a Resend contact in that segment; otherwise it only logs (dry run).
   A hidden honeypot field silently drops bots.

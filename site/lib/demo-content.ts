@@ -29,3 +29,17 @@ export const loop: Msg[] = [
   },
   { id: 'e', from: 'me', kind: 'text', text: 'approve. posting it now' },
 ];
+
+/** Words cycled in the headline: "ramble in. ___ out." */
+export const outputs = ['post', 'reel', 'thread', 'script', 'caption'];
+
+export const ticker = [
+  'voice notes → posts',
+  'raw clips → reels',
+  'rambles → threads',
+  'ideas → scripts',
+  'check-ins on your schedule',
+  'lives in whatsapp',
+  'only sees what you send it',
+  'invite-only beta',
+];
