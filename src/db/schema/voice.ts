@@ -18,8 +18,8 @@ export const voiceSessions = pgTable(
     roomName: text().notNull().unique(),
     joinTokenHash: text().notNull().unique(),
     topic: text(),
-    /** 'link' = founder joins via browser link; 'whatsapp' = Buddy rang them on WhatsApp. */
-    via: text().$type<'link' | 'whatsapp'>().notNull().default('link'),
+    /** 'link' = founder joins via browser link; 'phone' / 'whatsapp' = Buddy rang them. */
+    via: text().$type<'link' | 'phone' | 'whatsapp'>().notNull().default('link'),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
     joinedAt: timestamp({ withTimezone: true }),
     endedAt: timestamp({ withTimezone: true }),

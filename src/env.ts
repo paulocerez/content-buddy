@@ -54,10 +54,16 @@ const schema = z.object({
   LIVEKIT_API_SECRET: z.string().optional(),
   LIVEKIT_AGENT_NAME: z.string().default('content-buddy-ideation'),
   /**
-   * When true, Buddy may ring founders on WhatsApp (Business Calling API via LiveKit's
-   * WhatsApp connector). Needs calling enabled on the number and the `calls` webhook field.
+   * How Buddy rings founders: 'phone' = normal phone call via a LiveKit outbound SIP trunk
+   * (Twilio/Telnyx/…); 'whatsapp' = WhatsApp Business Calling via LiveKit's WhatsApp connector.
    */
-  WA_CALLING_ENABLED: z
+  CALL_CHANNEL: z.enum(['phone', 'whatsapp']).default('phone'),
+  /** LiveKit outbound SIP trunk id (ST_…), for CALL_CHANNEL=phone. */
+  LIVEKIT_SIP_TRUNK_ID: z.string().optional(),
+  /** Caller id for phone calls (E.164). Empty = the trunk's number. */
+  CALL_FROM_NUMBER: z.string().optional(),
+  /** When true, Buddy may ring founders (see CALL_CHANNEL). */
+  CALLING_ENABLED: z
     .string()
     .default('false')
     .transform((v) => ['1', 'true', 'yes', 'on'].includes(v.trim().toLowerCase())),

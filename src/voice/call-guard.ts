@@ -1,5 +1,5 @@
 /**
- * Pure rules for when Buddy may ring a founder on WhatsApp. Enforced in code (not
+ * Pure rules for when Buddy may ring a founder. Enforced in code (not
  * just the prompt) both when a call is scheduled and again right before dialing.
  */
 import { localParts } from '../checkins/schedule.js';

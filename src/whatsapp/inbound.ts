@@ -19,6 +19,8 @@ import { handleCallEvent, handleCallStatus } from '../voice/calls.js';
 import { graph } from './graph-client.js';
 import { markReadWithTyping } from './outbound.js';
 import {
+  CALL_CONSENT_NO,
+  CALL_CONSENT_YES,
   classifyMessage,
   parseCallPermissionReply,
   type WaInboundMessage,
@@ -160,7 +162,14 @@ async function handleMessage(message: WaInboundMessage, profileName?: string) {
   if (inserted.length === 0) return; // duplicate delivery
 
   const now = new Date();
-  const permission = parseCallPermissionReply(message);
+  // WhatsApp's own permission prompt, or our phone-call consent buttons (CALL_CHANNEL=phone).
+  const permission =
+    parseCallPermissionReply(message) ??
+    (resolved.interactiveId === CALL_CONSENT_YES
+      ? { accepted: true, permanent: true, expiresAt: null }
+      : resolved.interactiveId === CALL_CONSENT_NO
+        ? { accepted: false, permanent: false, expiresAt: null }
+        : null);
   await updateFounder(founder.id, {
     lastInboundAt: now,
     ...(permission

@@ -265,7 +265,7 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
     listOpenVideoJobs(founderId),
     getActiveConversation(founderId),
     styleExampleStats(founderId),
-    env.WA_CALLING_ENABLED ? listUpcomingCalls(founderId) : Promise.resolve(null),
+    env.CALLING_ENABLED ? listUpcomingCalls(founderId) : Promise.resolve(null),
   ]);
   const history = await loadMessages(conversation.id);
 

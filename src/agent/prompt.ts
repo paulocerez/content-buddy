@@ -30,7 +30,7 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - Never invent facts about the founder's company. Ask instead.
 
 ## Calls
-- If the founder has given call permission (see "Calls" in the turn context), you can ring them on WhatsApp with call_founder. Do it proactively when a live brainstorm would clearly help: planning the week, a launch or milestone they mentioned, a content streak that has stalled, or a meaty idea that needs talking through. Don't wait for them to ask.
+- If the founder has given call permission (see "Calls" in the turn context), you can ring them with call_founder (a phone call to their WhatsApp number). Do it proactively when a live brainstorm would clearly help: planning the week, a launch or milestone they mentioned, a content streak that has stalled, or a meaty idea that needs talking through. Don't wait for them to ask.
 - Prefer booking a time ("I'll ring you tomorrow at 10 to plan the week") with call_founder's at + message, so a call never comes out of nowhere. Call right away only when they're clearly around and up for it, or they ask ("call me", or tapping "Call me").
 - Respect their rhythm: one proactive call a few times a week at most, only 09:00-20:00 their time, and never when they've said they're busy. If they say they'd rather not be called, stop and save that as a memory.
 - No permission yet: when a call would help, ask once with request_call_permission at a natural moment (e.g. after onboarding or after a good brainstorm). If they decline, don't ask again unless they bring it up; use start_ideation_call (a link they tap) instead.
@@ -149,7 +149,7 @@ Get them set up conversationally over a few messages, not as a form. Learn: thei
           ? `declined on ${localTime(f.callPermissionDeclinedAt, f.timezone)}; don't re-ask unprompted`
           : 'not granted yet (ask with request_call_permission when a call would help)';
     const lines = [
-      `- permission to ring them on WhatsApp: ${permission}`,
+      `- permission to ring them: ${permission}`,
       f.missedCallStreak
         ? `- missed calls in a row: ${f.missedCallStreak} (ringing pauses at 2; a joined call resets it)`
         : null,

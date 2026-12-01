@@ -25,6 +25,7 @@ import {
   styleExampleStats,
 } from '../style/repository.js';
 import { createUploadLink } from '../uploads/service.js';
+import { CALL_CONSENT_NO, CALL_CONSENT_YES } from '../whatsapp/webhook-parse.js';
 import { deliverPreview } from '../video/pipeline.js';
 import { approveVideoJob, getVideoJob, reviseVideoJob, startVideoJob } from '../video/service.js';
 import { env } from '../env.js';
@@ -486,7 +487,7 @@ export function buildTools(ctx: ToolContext) {
     betaZodTool({
       name: 'call_founder',
       description:
-        'Ring the founder on WhatsApp for a live voice ideation call with you, right now or at a time you pick. Needs their call permission (see "Calls" in the turn context). Use this instead of start_ideation_call when permission exists. Calls only go out 09:00-20:00 founder-local, at most 2 per day; if they miss it they automatically get a call link instead.',
+        'Ring the founder (phone call to their WhatsApp number, or a WhatsApp call) for a live voice ideation call with you, right now or at a time you pick. Needs their call permission (see "Calls" in the turn context). Use this instead of start_ideation_call when permission exists. Calls only go out 09:00-20:00 founder-local, at most 2 per day; if they miss it they automatically get a call link instead.',
       inputSchema: z.object({
         topic: z.string().describe('what to brainstorm, e.g. "next week’s LinkedIn posts"'),
         at: z
@@ -511,7 +512,7 @@ export function buildTools(ctx: ToolContext) {
           return 'Error: calls can be booked at most 7 days ahead.';
         }
         const block = callBlock(ctx.founder, dueAt, {
-          enabled: env.WA_CALLING_ENABLED,
+          enabled: env.CALLING_ENABLED,
           callsLast24h: i.at ? 0 : await callsInLast24h(founderId, now),
         });
         if (block) return `Not scheduled: ${CALL_BLOCK_HINT[block]}`;
@@ -522,7 +523,7 @@ export function buildTools(ctx: ToolContext) {
         }
         return i.at
           ? `Call ${call.id} booked for ${dueAt.toISOString()}.`
-          : 'Ringing the founder on WhatsApp now.';
+          : 'Ringing the founder now.';
       },
     }),
 
@@ -539,7 +540,7 @@ export function buildTools(ctx: ToolContext) {
     betaZodTool({
       name: 'request_call_permission',
       description:
-        'Ask the founder (via WhatsApp’s built-in prompt) for permission to ring them. Needed once before call_founder works; WhatsApp limits how often this can be sent, so ask at a natural moment and never re-ask right after a decline. Delivers the message itself.',
+        'Ask the founder for permission to ring them (yes/no buttons, or WhatsApp’s own prompt). Needed once before call_founder works; it can only be sent so often, so ask at a natural moment and never re-ask right after a decline. Delivers the message itself.',
       inputSchema: z.object({
         message: z
           .string()
@@ -548,12 +549,24 @@ export function buildTools(ctx: ToolContext) {
           ),
       }),
       run: async (i) => {
-        if (!env.WA_CALLING_ENABLED) return CALL_BLOCK_HINT.calling_disabled;
+        if (!env.CALLING_ENABLED) return CALL_BLOCK_HINT.calling_disabled;
         if (hasCallPermission(ctx.founder, new Date())) return 'You already have permission.';
         if (!isWindowOpen(ctx.founder)) return 'Error: the chat window is closed.';
-        await sendCallPermissionRequest(ctx.founder, i.message, { sentBy: 'agent' });
+        if (env.CALL_CHANNEL === 'phone') {
+          await sendButtons(
+            ctx.founder,
+            i.message,
+            [
+              { id: CALL_CONSENT_YES, title: 'Yes, call me' },
+              { id: CALL_CONSENT_NO, title: 'No thanks' },
+            ],
+            { sentBy: 'agent' },
+          );
+        } else {
+          await sendCallPermissionRequest(ctx.founder, i.message, { sentBy: 'agent' });
+        }
         ctx.delivered = true;
-        return 'Permission request sent. Their answer arrives as a [Tapped button: "Call permission ..."] message.';
+        return 'Permission request sent. Their answer arrives as a tapped button; the Calls section then shows the result.';
       },
     }),
 

@@ -213,6 +213,10 @@ export function classifyMessage(m: WaInboundMessage): {
   };
 }
 
+/** Button ids for phone-call consent (normal phone calls have no WhatsApp permission prompt). */
+export const CALL_CONSENT_YES = 'call_consent:yes';
+export const CALL_CONSENT_NO = 'call_consent:no';
+
 export interface CallPermissionReply {
   accepted: boolean;
   permanent: boolean;

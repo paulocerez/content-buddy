@@ -97,7 +97,7 @@ describe('buildTurnContext calls', () => {
         upcoming: [{ id: 'c1', dueAt: new Date('2026-12-03T09:00:00Z'), topic: 'weekly plan' }],
       },
     });
-    expect(ctx).toContain('permission to ring them on WhatsApp: granted (always)');
+    expect(ctx).toContain('permission to ring them: granted (always)');
     expect(ctx).toContain('missed calls in a row: 1');
     expect(ctx).toMatch(/c1 \| .*3 Dec.* \| weekly plan/);
   });

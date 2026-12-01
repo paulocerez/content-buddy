@@ -1,7 +1,8 @@
 /**
- * Buddy-initiated WhatsApp calls. The agent books a call (now or later), the
- * `voice-dial` queue rings the founder through LiveKit's WhatsApp connector, and
- * Meta's `calls` webhooks drive it from there:
+ * Buddy-initiated calls. The agent books a call (now or later) and the `voice-dial`
+ * queue rings the founder: as a normal phone call (CALL_CHANNEL=phone, LiveKit outbound
+ * SIP trunk; answered/missed is known synchronously), or on WhatsApp
+ * (CALL_CHANNEL=whatsapp, LiveKit's WhatsApp connector, driven by Meta's `calls` webhooks):
  *
  *   scheduleCall → [delay] → dialScheduledCall → LiveKit dials Meta
  *   Meta `connect` (SDP answer) → connectWhatsAppCall → founder hears Buddy
@@ -11,10 +12,13 @@
  */
 import { and, asc, count, eq, gt } from 'drizzle-orm';
 import {
+  AgentDispatchClient,
   ConnectorClient,
   RoomAgentDispatch,
   RoomServiceClient,
   SessionDescription,
+  SipCallError,
+  SipClient,
 } from 'livekit-server-sdk';
 import { db } from '../db/client.js';
 import { scheduledCalls } from '../db/schema/index.js';
@@ -46,6 +50,15 @@ const connector = () =>
   );
 const rooms = () =>
   new RoomServiceClient(
+    livekitHost(),
+    requireEnv('LIVEKIT_API_KEY'),
+    requireEnv('LIVEKIT_API_SECRET'),
+  );
+
+const sip = () =>
+  new SipClient(livekitHost(), requireEnv('LIVEKIT_API_KEY'), requireEnv('LIVEKIT_API_SECRET'));
+const dispatcher = () =>
+  new AgentDispatchClient(
     livekitHost(),
     requireEnv('LIVEKIT_API_KEY'),
     requireEnv('LIVEKIT_API_SECRET'),
@@ -137,11 +150,11 @@ export async function dialScheduledCall(id: string): Promise<void> {
 
   const now = new Date();
   let block: CallBlock | 'meta_denied' | 'voice_unavailable' | null = callBlock(founder, now, {
-    enabled: env.WA_CALLING_ENABLED,
+    enabled: env.CALLING_ENABLED,
     callsLast24h: await callsInLast24h(founder.id, now),
   });
 
-  if (!block && liveMeta()) {
+  if (!block && env.CALL_CHANNEL === 'whatsapp' && liveMeta()) {
     try {
       const permission = await graph.getCallPermission(founder.waId);
       if (!permission.canStartCall) {
@@ -169,6 +182,7 @@ export async function dialScheduledCall(id: string): Promise<void> {
   }
 
   const { session } = await createVoiceSession(founder.id, call.topic ?? undefined);
+  if (env.CALL_CHANNEL === 'phone') return dialPhone(call, founder, session);
   await updateVoiceSession(session.id, { via: 'whatsapp' });
   try {
     const res = await connector().dialWhatsAppCall({
@@ -272,19 +286,73 @@ export async function handleCallStatus(status: WaCallStatus): Promise<void> {
   if (!call) return;
   const s = status.status.toUpperCase();
   if (s === 'ACCEPTED') {
-    const rows = await db
-      .update(scheduledCalls)
-      .set({ status: 'answered', answeredAt: new Date() })
-      .where(and(eq(scheduledCalls.id, call.id), eq(scheduledCalls.status, 'dialing')))
-      .returning({ id: scheduledCalls.id });
-    if (!rows.length) return;
-    await updateFounder(call.founderId, { missedCallStreak: 0 });
-    if (call.voiceSessionId)
-      await updateVoiceSession(call.voiceSessionId, { joinedAt: new Date() });
-    logger.info({ founderId: call.founderId, id: call.id }, '[calls] answered');
+    await markAnswered(call);
   } else if (s === 'REJECTED') {
     await markMissed(call, 'declined');
   }
+}
+
+async function markAnswered(call: ScheduledCall) {
+  const rows = await db
+    .update(scheduledCalls)
+    .set({ status: 'answered', answeredAt: new Date() })
+    .where(and(eq(scheduledCalls.id, call.id), eq(scheduledCalls.status, 'dialing')))
+    .returning({ id: scheduledCalls.id });
+  if (!rows.length) return;
+  await updateFounder(call.founderId, { missedCallStreak: 0 });
+  if (call.voiceSessionId) await updateVoiceSession(call.voiceSessionId, { joinedAt: new Date() });
+  logger.info({ founderId: call.founderId, id: call.id }, '[calls] answered');
+}
+
+/**
+ * Normal phone call through the LiveKit outbound SIP trunk. Blocks until the founder
+ * picks up (or it fails), then sends the agent in, so the greeting isn't lost to ringing.
+ */
+async function dialPhone(
+  call: ScheduledCall,
+  founder: Founder,
+  session: { id: string; roomName: string },
+) {
+  await updateVoiceSession(session.id, { via: 'phone' });
+  const dialing = { ...call, voiceSessionId: session.id };
+  await db
+    .update(scheduledCalls)
+    .set({ voiceSessionId: session.id, dialedAt: new Date() })
+    .where(eq(scheduledCalls.id, call.id));
+  try {
+    logger.info({ founderId: founder.id, id: call.id }, '[calls] ringing (phone)');
+    await sip().createSipParticipant(
+      requireEnv('LIVEKIT_SIP_TRUNK_ID'),
+      `+${founder.waId}`,
+      session.roomName,
+      {
+        fromNumber: env.CALL_FROM_NUMBER || undefined,
+        participantIdentity: `founder-${founder.id}`,
+        participantName: founder.name ?? 'Founder',
+        ringingTimeout: RINGING_TIMEOUT_S,
+        waitUntilAnswered: true,
+        timeout: RINGING_TIMEOUT_S + 15,
+      },
+    );
+  } catch (error) {
+    if (error instanceof SipCallError) {
+      // Busy, declined, no answer, unreachable…
+      const reason = `sip ${error.sipStatusCode ?? '?'} ${error.sipStatus ?? ''}`.trim();
+      return markMissed(dialing, reason);
+    }
+    logger.error({ err: errMsg(error), id: call.id }, '[calls] phone dial failed');
+    await db
+      .update(scheduledCalls)
+      .set({ status: 'skipped', outcome: `dial failed: ${errMsg(error)}` })
+      .where(eq(scheduledCalls.id, call.id));
+    await endSession(session.id, session.roomName);
+    await sendFallbackLink(founder, call.topic, 'skipped');
+    return;
+  }
+  await dispatcher().createDispatch(session.roomName, env.LIVEKIT_AGENT_NAME, {
+    metadata: JSON.stringify({ voiceSessionId: session.id }),
+  });
+  await markAnswered(dialing);
 }
 
 async function markMissed(call: ScheduledCall, reason: string) {
