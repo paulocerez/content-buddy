@@ -1,4 +1,14 @@
-import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
 import type { StylePlaybook } from '../../style/types.js';
 
@@ -28,6 +38,13 @@ export const founders = pgTable('founders', {
   /** ISO weekday (1=Mon..7=Sun) for the weekly ideation nudge. */
   weeklyCheckinDay: integer().notNull().default(1),
   lastInboundAt: timestamp({ withTimezone: true }),
+  /** WhatsApp call permission (business-initiated calls). Cached; Meta's API is the source of truth. */
+  callPermissionUntil: timestamp({ withTimezone: true }),
+  callPermissionPermanent: boolean().notNull().default(false),
+  /** When the founder last declined a call permission request (don't nag). */
+  callPermissionDeclinedAt: timestamp({ withTimezone: true }),
+  /** Consecutive unanswered calls; Meta revokes permission after a few, so we stop earlier. */
+  missedCallStreak: integer().notNull().default(0),
   onboardedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

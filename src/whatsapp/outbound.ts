@@ -164,6 +164,22 @@ export async function sendCtaUrl(
   );
 }
 
+/** Ask the founder for permission to ring them on WhatsApp. Inside the 24h window only. */
+export async function sendCallPermissionRequest(
+  founder: Recipient,
+  body: string,
+  opts: SendOpts = {},
+) {
+  assertWindow(founder);
+  return record(
+    founder,
+    'interactive',
+    `${body}\n[call permission request]`,
+    () => graph.sendCallPermissionRequest({ to: founder.waId, body }),
+    { sentBy: opts.sentBy ?? 'system' },
+  );
+}
+
 export async function sendVideo(
   founder: Recipient,
   video: { buffer: Buffer; mimeType: string; filename: string },

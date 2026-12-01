@@ -4,7 +4,8 @@ A WhatsApp-first content companion for founders. It checks in on a schedule,
 brainstorms ideas, writes posts and scripts in the founder's voice, keeps a
 per-founder brand + content library, cuts raw footage into captioned vertical
 videos (Claude plans the edit, ffmpeg renders), and runs live voice ideation
-calls via a LiveKit web link sent over WhatsApp.
+calls, either by ringing the founder on WhatsApp (when it decides a call would help)
+or via a LiveKit web link sent over WhatsApp.
 
 ## Architecture
 
@@ -14,6 +15,7 @@ WhatsApp Cloud API ──webhook──▶ web (Express)  ──BullMQ──▶ w
                                  │  /upload/:token           ├─ agent-turn   Claude tool runner (debounced per founder)
                                  │  /call/:token             ├─ video        transcribe → plan (Claude) → render (ffmpeg) → preview
                                  │                           ├─ checkins     15-min scheduler → compose (Claude) → text/template
+                                 │                           ├─ voice-dial   booked call → ring founder on WhatsApp (LiveKit connector)
                                  ▼                           └─ voice-post   call transcript → recap + ideas → WhatsApp
                               Neon Postgres (Drizzle)  ·  Redis  ·  Cloudflare R2
 LiveKit Cloud ◀──dispatch── voice agent process (Deepgram STT → Claude → ElevenLabs TTS)
@@ -53,6 +55,11 @@ The public landing page is a separate Next.js app in [`site/`](site/README.md).
   every turn's context; the agent borrows technique but never creators' sentences.
 - **Captions without libass**: caption/hook frames are rendered to transparent
   PNGs (sharp) and overlaid as one concat stream, so any ffmpeg build works.
+- **Buddy calls you**: with WhatsApp call permission, the agent books calls itself
+  (`call_founder`, now or later) and a `voice-dial` job rings the founder through
+  LiveKit's WhatsApp connector, with the same voice agent answering. Meta's `calls` webhooks
+  drive connect/answer/miss. Guardrails live in `src/voice/call-guard.ts` (09:00-20:00
+  local, 2 calls/24h, pause after 2 missed in a row). A skipped or missed call falls back to a link.
 - **WhatsApp media limits**: raw footage >16 MB goes through an upload link;
   renders are delivered as a <15 MB 720p preview plus a full-quality download link on approval.
 
@@ -114,3 +121,15 @@ upload page PUTs files straight to R2, so add a CORS rule on the bucket:
 Download links are presigned and valid for at most 7 days (SigV4 limit).
 
 **Redis.** Upstash (`maxmemory-policy noeviction`). **Voice.** LiveKit Cloud.
+
+**WhatsApp calling (optional).** For Buddy to ring founders:
+
+1. In Meta, enable calling on the business number
+   (`POST /{phone-number-id}/settings` with `{"calling":{"status":"ENABLED"}}`) and subscribe
+   the app's webhook to the **`calls`** field (in addition to `messages`).
+2. LiveKit Cloud's WhatsApp connector uses `WHATSAPP_PHONE_NUMBER_ID` + `WHATSAPP_ACCESS_TOKEN`
+   to dial, so no SIP trunk is needed.
+3. Set `WA_CALLING_ENABLED=true` on the web and worker services, and run `npm run db:migrate`.
+
+Founders grant permission once through WhatsApp's own prompt (`request_call_permission`).
+Business-initiated calling isn't available in every country; check Meta's current list.

@@ -19,6 +19,7 @@ import { storage } from '../storage/index.js';
 import { styleExampleStats } from '../style/repository.js';
 import { toModelJpeg } from '../video/ffmpeg.js';
 import { listOpenVideoJobs } from '../video/service.js';
+import { listUpcomingCalls } from '../voice/calls.js';
 import { sendText, WhatsAppWindowClosedError } from '../whatsapp/outbound.js';
 import { AGENT_BETAS, anthropic } from './client.js';
 import { appendMessages, getActiveConversation, loadMessages } from './history.js';
@@ -249,15 +250,23 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
     ).map((a) => [a.id, a]),
   );
 
-  const [brand, memories, ideas, openJobs, { conversation, previousSummary }, styleStats] =
-    await Promise.all([
-      getBrandProfile(founderId),
-      listMemories(founderId),
-      listIdeas(founderId, { limit: 15 }),
-      listOpenVideoJobs(founderId),
-      getActiveConversation(founderId),
-      styleExampleStats(founderId),
-    ]);
+  const [
+    brand,
+    memories,
+    ideas,
+    openJobs,
+    { conversation, previousSummary },
+    styleStats,
+    upcomingCalls,
+  ] = await Promise.all([
+    getBrandProfile(founderId),
+    listMemories(founderId),
+    listIdeas(founderId, { limit: 15 }),
+    listOpenVideoJobs(founderId),
+    getActiveConversation(founderId),
+    styleExampleStats(founderId),
+    env.WA_CALLING_ENABLED ? listUpcomingCalls(founderId) : Promise.resolve(null),
+  ]);
   const history = await loadMessages(conversation.id);
 
   const userContent = await buildUserContent(pending, assets);
@@ -277,6 +286,7 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
         styleStats,
         previousSummary: history.length === 0 ? previousSummary : null,
         systemNotices: autoSent.map((m) => (m.textBody ?? '').slice(0, 500)),
+        calls: upcomingCalls ? { upcoming: upcomingCalls } : undefined,
       }),
     },
   ];

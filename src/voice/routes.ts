@@ -2,7 +2,7 @@ import path from 'node:path';
 import { Router } from 'express';
 import { AccessToken, RoomAgentDispatch, RoomConfiguration } from 'livekit-server-sdk';
 import { env, requireEnv } from '../env.js';
-import { getFounder } from '../founders/repository.js';
+import { getFounder, updateFounder } from '../founders/repository.js';
 import { ensureVoiceAgent } from './machine.js';
 import { findJoinableSession, updateVoiceSession } from './sessions.js';
 
@@ -52,6 +52,8 @@ voiceRouter.post('/call/:token/join', async (req, res) => {
   });
 
   if (!session.joinedAt) await updateVoiceSession(session.id, { joinedAt: new Date() });
+  // Joining via link shows they're around again: let Buddy ring them next time.
+  if (founder.missedCallStreak > 0) await updateFounder(founder.id, { missedCallStreak: 0 });
   res.json({
     url: requireEnv('LIVEKIT_URL'),
     token: await at.toJwt(),

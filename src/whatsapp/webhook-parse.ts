@@ -17,6 +17,14 @@ export interface WaInboundMessage {
     type: 'button_reply' | 'list_reply' | string;
     button_reply?: { id: string; title: string };
     list_reply?: { id: string; title: string };
+    /** Answer to a call permission request (WhatsApp Business Calling). */
+    call_permission_reply?: {
+      response?: 'accept' | 'reject' | string;
+      is_permanent?: boolean;
+      /** Unix seconds. */
+      expiration_timestamp?: number;
+      response_source?: string;
+    };
   };
   /** Quick-reply tap on a template button. */
   button?: { payload?: string; text?: string };
@@ -31,6 +39,32 @@ export interface WaStatus {
   errors?: Array<{ code?: number; title?: string; message?: string }>;
 }
 
+/** WhatsApp Business Calling: call lifecycle event (`calls` webhook field). */
+export interface WaCall {
+  /** Meta call id, e.g. "wacid.…". */
+  id: string;
+  event: 'connect' | 'terminate' | string;
+  direction?: 'BUSINESS_INITIATED' | 'USER_INITIATED' | string;
+  from?: string;
+  to?: string;
+  timestamp?: string;
+  session?: { sdp_type?: string; sdp?: string };
+  /** On terminate: COMPLETED or FAILED. */
+  status?: string;
+  duration?: number;
+  biz_opaque_callback_data?: string;
+}
+
+/** WhatsApp Business Calling: business-initiated call progress (RINGING / ACCEPTED / REJECTED). */
+export interface WaCallStatus {
+  id: string;
+  type?: string;
+  status: string;
+  timestamp?: string;
+  recipient_id?: string;
+  biz_opaque_callback_data?: string;
+}
+
 export type WebhookEvent =
   | {
       kind: 'message';
@@ -39,7 +73,9 @@ export type WebhookEvent =
       profileName?: string;
       phoneNumberId?: string;
     }
-  | { kind: 'status'; key: string; status: WaStatus };
+  | { kind: 'status'; key: string; status: WaStatus }
+  | { kind: 'call'; key: string; call: WaCall }
+  | { kind: 'call_status'; key: string; status: WaCallStatus };
 
 interface WebhookBody {
   object?: string;
@@ -51,6 +87,7 @@ interface WebhookBody {
         contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
         messages?: WaInboundMessage[];
         statuses?: WaStatus[];
+        calls?: WaCall[];
       };
     }>;
   }>;
@@ -62,9 +99,24 @@ export function parseWebhook(body: unknown): WebhookEvent[] {
   if (b?.object !== 'whatsapp_business_account') return events;
   for (const entry of b.entry ?? []) {
     for (const change of entry.changes ?? []) {
-      if (change.field && change.field !== 'messages') continue;
       const value = change.value;
       if (!value) continue;
+      if (change.field === 'calls') {
+        for (const call of value.calls ?? []) {
+          if (!call?.id || !call.event) continue;
+          events.push({ kind: 'call', key: `call:${call.id}:${call.event}`, call });
+        }
+        for (const status of (value.statuses ?? []) as WaCallStatus[]) {
+          if (!status?.id || !status.status) continue;
+          events.push({
+            kind: 'call_status',
+            key: `call_status:${status.id}:${status.status}`,
+            status,
+          });
+        }
+        continue;
+      }
+      if (change.field && change.field !== 'messages') continue;
       for (const message of value.messages ?? []) {
         if (!message?.id || !message.from) continue;
         const profileName = value.contacts?.find((c) => c.wa_id === message.from)?.profile?.name;
@@ -129,6 +181,18 @@ export function classifyMessage(m: WaInboundMessage): {
       return { kind, text: media.caption ?? null, media, interactiveId: null };
     }
     case 'interactive': {
+      const permission = parseCallPermissionReply(m);
+      if (permission) {
+        const text = permission.accepted
+          ? `Call permission granted${permission.permanent ? ' (always)' : permission.expiresAt ? ` until ${permission.expiresAt.toISOString()}` : ''}`
+          : 'Call permission declined';
+        return {
+          kind: 'interactive',
+          text,
+          media: null,
+          interactiveId: `call_permission:${permission.accepted ? 'accept' : 'reject'}`,
+        };
+      }
       const reply = m.interactive?.button_reply ?? m.interactive?.list_reply;
       if (!reply) break;
       return { kind: 'interactive', text: reply.title, media: null, interactiveId: reply.id };
@@ -146,5 +210,25 @@ export function classifyMessage(m: WaInboundMessage): {
     text: `[${m.type || 'unknown'} message]`,
     media: null,
     interactiveId: null,
+  };
+}
+
+export interface CallPermissionReply {
+  accepted: boolean;
+  permanent: boolean;
+  expiresAt: Date | null;
+}
+
+/** The founder's answer to a call permission request, or null for other messages. */
+export function parseCallPermissionReply(m: WaInboundMessage): CallPermissionReply | null {
+  if (m.type !== 'interactive' || m.interactive?.type !== 'call_permission_reply') return null;
+  const reply = m.interactive.call_permission_reply;
+  if (!reply) return null;
+  const accepted = reply.response === 'accept';
+  return {
+    accepted,
+    permanent: accepted && reply.is_permanent === true,
+    expiresAt:
+      accepted && reply.expiration_timestamp ? new Date(reply.expiration_timestamp * 1000) : null,
   };
 }

@@ -27,9 +27,23 @@ import {
 import { createUploadLink } from '../uploads/service.js';
 import { deliverPreview } from '../video/pipeline.js';
 import { approveVideoJob, getVideoJob, reviseVideoJob, startVideoJob } from '../video/service.js';
+import { env } from '../env.js';
+import {
+  CALL_BLOCK_HINT,
+  callBlock,
+  hasCallPermission,
+  MAX_SCHEDULE_AHEAD_MS,
+} from '../voice/call-guard.js';
+import { callsInLast24h, cancelScheduledCall, scheduleCall } from '../voice/calls.js';
 import { ensureVoiceAgent } from '../voice/machine.js';
 import { createVoiceSession } from '../voice/sessions.js';
-import { sendButtons, sendCtaUrl } from '../whatsapp/outbound.js';
+import {
+  isWindowOpen,
+  sendButtons,
+  sendCallPermissionRequest,
+  sendCtaUrl,
+  sendText,
+} from '../whatsapp/outbound.js';
 
 export interface ToolContext {
   founder: Founder;
@@ -466,6 +480,80 @@ export function buildTools(ctx: ToolContext) {
         await sendCtaUrl(ctx.founder, i.message, 'Start call', url, { sentBy: 'agent' });
         ctx.delivered = true;
         return 'Call link sent.';
+      },
+    }),
+
+    betaZodTool({
+      name: 'call_founder',
+      description:
+        'Ring the founder on WhatsApp for a live voice ideation call with you, right now or at a time you pick. Needs their call permission (see "Calls" in the turn context). Use this instead of start_ideation_call when permission exists. Calls only go out 09:00-20:00 founder-local, at most 2 per day; if they miss it they automatically get a call link instead.',
+      inputSchema: z.object({
+        topic: z.string().describe('what to brainstorm, e.g. "next week’s LinkedIn posts"'),
+        at: z
+          .string()
+          .optional()
+          .describe(
+            'when to call, ISO 8601 with UTC offset, e.g. 2026-12-02T10:00:00+01:00. Omit to call right now.',
+          ),
+        message: z
+          .string()
+          .optional()
+          .describe(
+            'short heads-up sent to the founder now, e.g. "I’ll ring you tomorrow at 10 to plan the week"',
+          ),
+      }),
+      run: async (i) => {
+        const now = new Date();
+        const dueAt = i.at ? new Date(i.at) : now;
+        if (Number.isNaN(dueAt.getTime())) return 'Error: "at" is not a valid ISO 8601 time.';
+        if (dueAt.getTime() < now.getTime() - 60_000) return 'Error: that time is in the past.';
+        if (dueAt.getTime() - now.getTime() > MAX_SCHEDULE_AHEAD_MS) {
+          return 'Error: calls can be booked at most 7 days ahead.';
+        }
+        const block = callBlock(ctx.founder, dueAt, {
+          enabled: env.WA_CALLING_ENABLED,
+          callsLast24h: i.at ? 0 : await callsInLast24h(founderId, now),
+        });
+        if (block) return `Not scheduled: ${CALL_BLOCK_HINT[block]}`;
+        const call = await scheduleCall({ founderId, dueAt, topic: i.topic });
+        if (i.message && isWindowOpen(ctx.founder)) {
+          await sendText(ctx.founder, i.message, { sentBy: 'agent' });
+          ctx.delivered = true;
+        }
+        return i.at
+          ? `Call ${call.id} booked for ${dueAt.toISOString()}.`
+          : 'Ringing the founder on WhatsApp now.';
+      },
+    }),
+
+    betaZodTool({
+      name: 'cancel_scheduled_call',
+      description: 'Cancel a call you booked with call_founder (ids are listed under "Calls").',
+      inputSchema: z.object({ id: z.string() }),
+      run: async (i) =>
+        (await cancelScheduledCall(founderId, i.id))
+          ? 'Cancelled.'
+          : 'No pending call with that id.',
+    }),
+
+    betaZodTool({
+      name: 'request_call_permission',
+      description:
+        'Ask the founder (via WhatsApp’s built-in prompt) for permission to ring them. Needed once before call_founder works; WhatsApp limits how often this can be sent, so ask at a natural moment and never re-ask right after a decline. Delivers the message itself.',
+      inputSchema: z.object({
+        message: z
+          .string()
+          .describe(
+            'why you’d like to call, e.g. "Mind if I ring you now and then to brainstorm?"',
+          ),
+      }),
+      run: async (i) => {
+        if (!env.WA_CALLING_ENABLED) return CALL_BLOCK_HINT.calling_disabled;
+        if (hasCallPermission(ctx.founder, new Date())) return 'You already have permission.';
+        if (!isWindowOpen(ctx.founder)) return 'Error: the chat window is closed.';
+        await sendCallPermissionRequest(ctx.founder, i.message, { sentBy: 'agent' });
+        ctx.delivered = true;
+        return 'Permission request sent. Their answer arrives as a [Tapped button: "Call permission ..."] message.';
       },
     }),
 

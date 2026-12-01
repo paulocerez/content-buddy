@@ -70,3 +70,46 @@ describe('buildTurnContext style playbook', () => {
     expect(SYSTEM_PROMPT).not.toContain('Punchy');
   });
 });
+
+describe('buildTurnContext calls', () => {
+  const now = new Date('2026-12-02T09:00:00Z');
+  const f = (over: Record<string, unknown>) =>
+    ({
+      ...(founder as object),
+      callPermissionUntil: null,
+      callPermissionPermanent: false,
+      callPermissionDeclinedAt: null,
+      missedCallStreak: 0,
+      ...over,
+    }) as never;
+
+  it('is omitted when calling is off', () => {
+    expect(buildTurnContext({ ...base, brand: brand(), now })).not.toContain('## Calls');
+  });
+
+  it('shows permission state and booked calls', () => {
+    const ctx = buildTurnContext({
+      ...base,
+      founder: f({ callPermissionPermanent: true, missedCallStreak: 1 }),
+      brand: brand(),
+      now,
+      calls: {
+        upcoming: [{ id: 'c1', dueAt: new Date('2026-12-03T09:00:00Z'), topic: 'weekly plan' }],
+      },
+    });
+    expect(ctx).toContain('permission to ring them on WhatsApp: granted (always)');
+    expect(ctx).toContain('missed calls in a row: 1');
+    expect(ctx).toMatch(/c1 \| .*3 Dec.* \| weekly plan/);
+  });
+
+  it('tells the agent not to re-ask after a decline', () => {
+    const ctx = buildTurnContext({
+      ...base,
+      founder: f({ callPermissionDeclinedAt: new Date('2026-12-01T12:00:00Z') }),
+      brand: brand(),
+      now,
+      calls: { upcoming: [] },
+    });
+    expect(ctx).toContain("don't re-ask unprompted");
+  });
+});

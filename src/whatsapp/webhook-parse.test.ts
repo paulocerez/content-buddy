@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { classifyMessage, parseWebhook, type WaInboundMessage } from './webhook-parse.js';
+import {
+  classifyMessage,
+  parseCallPermissionReply,
+  parseWebhook,
+  type WaInboundMessage,
+} from './webhook-parse.js';
 
 const wrap = (value: unknown) => ({
   object: 'whatsapp_business_account',
@@ -80,5 +85,70 @@ describe('classifyMessage', () => {
       kind: 'unsupported',
       text: '[sticker message]',
     });
+  });
+});
+
+describe('WhatsApp calling', () => {
+  it('parses calls webhooks into call and call_status events', () => {
+    const events = parseWebhook({
+      object: 'whatsapp_business_account',
+      entry: [
+        {
+          changes: [
+            {
+              field: 'calls',
+              value: {
+                calls: [
+                  {
+                    id: 'wacid.1',
+                    event: 'connect',
+                    direction: 'BUSINESS_INITIATED',
+                    session: { sdp_type: 'answer', sdp: 'v=0' },
+                  },
+                ],
+                statuses: [
+                  {
+                    id: 'wacid.1',
+                    type: 'call',
+                    status: 'ACCEPTED',
+                    biz_opaque_callback_data: 'sc1',
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    expect(events).toEqual([
+      expect.objectContaining({ kind: 'call', key: 'call:wacid.1:connect' }),
+      expect.objectContaining({ kind: 'call_status', key: 'call_status:wacid.1:ACCEPTED' }),
+    ]);
+  });
+
+  it('reads call permission replies', () => {
+    const msg = (reply: object): WaInboundMessage => ({
+      id: 'w',
+      from: '1',
+      type: 'interactive',
+      interactive: { type: 'call_permission_reply', call_permission_reply: reply },
+    });
+    expect(
+      parseCallPermissionReply(msg({ response: 'accept', expiration_timestamp: 1_800_000_000 })),
+    ).toEqual({ accepted: true, permanent: false, expiresAt: new Date(1_800_000_000_000) });
+    expect(parseCallPermissionReply(msg({ response: 'accept', is_permanent: true }))).toMatchObject(
+      {
+        accepted: true,
+        permanent: true,
+      },
+    );
+    expect(parseCallPermissionReply(msg({ response: 'reject' }))).toMatchObject({
+      accepted: false,
+    });
+    expect(classifyMessage(msg({ response: 'reject' }))).toMatchObject({
+      kind: 'interactive',
+      interactiveId: 'call_permission:reject',
+    });
+    expect(parseCallPermissionReply({ id: 'w', from: '1', type: 'text' })).toBeNull();
   });
 });

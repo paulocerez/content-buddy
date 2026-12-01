@@ -53,6 +53,14 @@ const schema = z.object({
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   LIVEKIT_AGENT_NAME: z.string().default('content-buddy-ideation'),
+  /**
+   * When true, Buddy may ring founders on WhatsApp (Business Calling API via LiveKit's
+   * WhatsApp connector). Needs calling enabled on the number and the `calls` webhook field.
+   */
+  WA_CALLING_ENABLED: z
+    .string()
+    .default('false')
+    .transform((v) => ['1', 'true', 'yes', 'on'].includes(v.trim().toLowerCase())),
   /** ElevenLabs TTS for voice calls. */
   ELEVENLABS_API_KEY: z.string().optional(),
   /** Empty = the plugin's default voice. Pick one in the ElevenLabs voice library. */

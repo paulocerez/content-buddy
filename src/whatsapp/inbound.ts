@@ -15,10 +15,12 @@ import { errMsg, logger } from '../logger.js';
 import { enqueueAgentTurn } from '../queues/index.js';
 import { extFromMime, mediaKey, storage } from '../storage/index.js';
 import { probe } from '../video/ffmpeg.js';
+import { handleCallEvent, handleCallStatus } from '../voice/calls.js';
 import { graph } from './graph-client.js';
 import { markReadWithTyping } from './outbound.js';
 import {
   classifyMessage,
+  parseCallPermissionReply,
   type WaInboundMessage,
   type WaStatus,
   type WebhookEvent,
@@ -43,6 +45,8 @@ export async function markWebhookEventProcessed(key: string, error?: string) {
 
 export async function handleWebhookEvent(event: WebhookEvent): Promise<void> {
   if (event.kind === 'status') return handleStatus(event.status);
+  if (event.kind === 'call') return handleCallEvent(event.call);
+  if (event.kind === 'call_status') return handleCallStatus(event.status);
   return handleMessage(event.message, event.profileName);
 }
 
@@ -156,7 +160,24 @@ async function handleMessage(message: WaInboundMessage, profileName?: string) {
   if (inserted.length === 0) return; // duplicate delivery
 
   const now = new Date();
-  await updateFounder(founder.id, { lastInboundAt: now });
+  const permission = parseCallPermissionReply(message);
+  await updateFounder(founder.id, {
+    lastInboundAt: now,
+    ...(permission
+      ? permission.accepted
+        ? {
+            callPermissionUntil: permission.expiresAt,
+            callPermissionPermanent: permission.permanent,
+            callPermissionDeclinedAt: null,
+            missedCallStreak: 0,
+          }
+        : {
+            callPermissionUntil: null,
+            callPermissionPermanent: false,
+            callPermissionDeclinedAt: now,
+          }
+      : {}),
+  });
   await markLatestCheckinResponded(founder.id, now);
   await enqueueAgentTurn(founder.id);
 }

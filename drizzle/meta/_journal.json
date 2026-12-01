@@ -15,6 +15,13 @@
       "when": 1795980630574,
       "tag": "0001_style_examples",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796138996404,
+      "tag": "0002_whatsapp_calls",
+      "breakpoints": true
     }
   ]
 }
