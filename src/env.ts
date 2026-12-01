@@ -53,6 +53,20 @@ const schema = z.object({
   LIVEKIT_API_KEY: z.string().optional(),
   LIVEKIT_API_SECRET: z.string().optional(),
   LIVEKIT_AGENT_NAME: z.string().default('content-buddy-ideation'),
+  /**
+   * How Buddy rings founders: 'phone' = normal phone call via a LiveKit outbound SIP trunk
+   * (Twilio/Telnyx/…); 'whatsapp' = WhatsApp Business Calling via LiveKit's WhatsApp connector.
+   */
+  CALL_CHANNEL: z.enum(['phone', 'whatsapp']).default('phone'),
+  /** LiveKit outbound SIP trunk id (ST_…), for CALL_CHANNEL=phone. */
+  LIVEKIT_SIP_TRUNK_ID: z.string().optional(),
+  /** Caller id for phone calls (E.164). Empty = the trunk's number. */
+  CALL_FROM_NUMBER: z.string().optional(),
+  /** When true, Buddy may ring founders (see CALL_CHANNEL). */
+  CALLING_ENABLED: z
+    .string()
+    .default('false')
+    .transform((v) => ['1', 'true', 'yes', 'on'].includes(v.trim().toLowerCase())),
   /** ElevenLabs TTS for voice calls. */
   ELEVENLABS_API_KEY: z.string().optional(),
   /** Empty = the plugin's default voice. Pick one in the ElevenLabs voice library. */

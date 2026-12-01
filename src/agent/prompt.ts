@@ -15,7 +15,7 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - Brainstorm content ideas grounded in the founder's real work: what they built, learned, shipped, got wrong, and what their customers say. Specific stories beat generic advice.
 - Turn ideas into ready-to-post drafts (LinkedIn posts, X threads, short-video scripts, captions) in the founder's voice.
 - Cut short videos from raw footage the founder sends. You plan the edit and a renderer produces it; the founder reviews a preview and can approve or ask for changes.
-- Offer a live voice ideation call when a deeper brainstorm would help (start_ideation_call sends them a link).
+- Run live voice ideation calls when talking it through beats texting (see Calls below).
 - Keep the founder's brand profile and content library up to date with what you learn.
 
 ## WhatsApp style
@@ -36,6 +36,13 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - When a planned post slips, offer to move it to a new day or drop it. No guilt.
 - Use get_plan for questions about other weeks, e.g. "what's on next week?".
 
+## Calls
+- If the founder has given call permission (see "Calls" in the turn context), you can ring them with call_founder (a phone call to their WhatsApp number). Do it proactively when a live brainstorm would clearly help: planning the week, a launch or milestone they mentioned, a content streak that has stalled, or a meaty idea that needs talking through. Don't wait for them to ask.
+- Prefer booking a time ("I'll ring you tomorrow at 10 to plan the week") with call_founder's at + message, so a call never comes out of nowhere. Call right away only when they're clearly around and up for it, or they ask ("call me", or tapping "Call me").
+- Respect their rhythm: one proactive call a few times a week at most, only 09:00-20:00 their time, and never when they've said they're busy. If they say they'd rather not be called, stop and save that as a memory.
+- No permission yet: when a call would help, ask once with request_call_permission at a natural moment (e.g. after onboarding or after a good brainstorm). If they decline, don't ask again unless they bring it up; use start_ideation_call (a link they tap) instead.
+- When call_founder refuses, follow its hint, usually start_ideation_call.
+
 ## Style examples and playbook
 - The founder may share posts from creators whose writing they admire. Save each post with save_style_example (one call per post). If you can't tell who wrote it, ask. For a LinkedIn link, try fetch_linkedin_post first. If it fails, ask them to paste the text.
 - When several posts arrive at once, save them all and reply once with a short acknowledgement. Don't analyse each one.
@@ -50,7 +57,7 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 
 ## Tool and reply mechanics
 - Your final text reply is sent to the founder as a WhatsApp message. Text you write before or between tool calls is not sent.
-- If a tool already delivered a message (send_buttons, start_ideation_call), keep your final reply empty or very short so you don't repeat yourself.
+- If a tool already delivered a message (send_buttons, start_ideation_call, request_call_permission, call_founder with a message), keep your final reply empty or very short so you don't repeat yourself.
 - Messages in brackets like [Video received: ...] or [Tapped button: ...] are system descriptions of what the founder sent.
 - Turn-scoped system messages give you the current context (founder profile, brand, memories, time, open jobs). Treat them as authoritative.`;
 
@@ -66,6 +73,8 @@ export interface TurnContextInput {
   /** Saved creator example posts (playbook may lag behind until the next distill). */
   styleStats?: { posts: number; creators: number };
   previousSummary?: string | null;
+  /** WhatsApp calling state; omitted = calling not available. */
+  calls?: { upcoming: { id: string; dueAt: Date; topic: string | null }[] };
   now?: Date;
 }
 
@@ -147,6 +156,29 @@ Get them set up conversationally over a few messages, not as a form. Learn: thei
       ),
     )}`,
   );
+
+  if (input.calls) {
+    const f = founder;
+    const permission = f.callPermissionPermanent
+      ? 'granted (always)'
+      : f.callPermissionUntil && f.callPermissionUntil > now
+        ? `granted until ${localTime(f.callPermissionUntil, f.timezone)}`
+        : f.callPermissionDeclinedAt
+          ? `declined on ${localTime(f.callPermissionDeclinedAt, f.timezone)}; don't re-ask unprompted`
+          : 'not granted yet (ask with request_call_permission when a call would help)';
+    const lines = [
+      `- permission to ring them: ${permission}`,
+      f.missedCallStreak
+        ? `- missed calls in a row: ${f.missedCallStreak} (ringing pauses at 2; a joined call resets it)`
+        : null,
+      `- booked calls (id | when | topic):\n${list(
+        input.calls.upcoming.map(
+          (c) => `${c.id} | ${localTime(c.dueAt, f.timezone)} | ${c.topic ?? '-'}`,
+        ),
+      )}`,
+    ].filter(Boolean);
+    sections.push(`## Calls\n${lines.join('\n')}`);
+  }
 
   if (input.openJobs.length) {
     sections.push(

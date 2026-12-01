@@ -132,12 +132,26 @@ export default defineAgent({
     });
 
     await ctx.connect();
+    // WhatsApp calls dispatch the agent while the founder's phone is still ringing:
+    // wait for them to pick up so the greeting isn't lost. Give up if nobody joins.
+    const joined = await Promise.race([
+      ctx.waitForParticipant(`founder-${founder.id}`).then(() => true),
+      new Promise<false>((r) => setTimeout(() => r(false), FOUNDER_JOIN_TIMEOUT_MS)),
+    ]);
+    if (!joined) {
+      logger.info({ voiceSessionId: vs.id }, '[voice] founder never joined, leaving');
+      ctx.shutdown('founder never joined');
+      return;
+    }
     await session.start({ agent, room: ctx.room });
     session.generateReply({
       instructions: `Greet ${founder.name ?? 'the founder'} warmly by name in one short sentence and ask an opening question to start brainstorming${vs.topic ? ` about: ${vs.topic}` : ''}.`,
     });
   },
 });
+
+/** How long the agent waits in the room for the founder (covers WhatsApp ringing). */
+const FOUNDER_JOIN_TIMEOUT_MS = 3 * 60_000;
 
 /** Stop the (on-demand) voice machine after this long without calls or new call links. */
 const VOICE_IDLE_SHUTDOWN_MS = 10 * 60_000;

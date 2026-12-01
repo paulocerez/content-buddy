@@ -8,6 +8,7 @@ export const QUEUE = {
   checkins: 'checkins',
   voicePost: 'voice-post',
   style: 'style',
+  voiceDial: 'voice-dial',
 } as const;
 
 export type QueueName = (typeof QUEUE)[keyof typeof QUEUE];

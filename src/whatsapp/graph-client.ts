@@ -28,6 +28,19 @@ export interface ReplyButton {
   title: string;
 }
 
+export interface CallPermissionState {
+  /** Meta's permission status, e.g. "granted", "temporary", "no_permission", "expired". */
+  status: string;
+  expiresAt: Date | null;
+  /** Whether Meta would let us start a call right now (accounts for its rate limits). */
+  canStartCall: boolean;
+}
+
+interface GraphCallPermissionsResponse {
+  permission?: { status?: string; expiration_time?: number };
+  actions?: Array<{ action_name?: string; can_perform_action?: boolean }>;
+}
+
 export class WhatsAppGraphError extends Error {
   constructor(
     message: string,
@@ -134,6 +147,36 @@ export class WhatsAppGraphClient {
         },
       },
     });
+  }
+
+  /**
+   * Ask the user for permission to call them (WhatsApp Business Calling).
+   * Only valid inside the 24h window; Meta rate-limits how often it can be sent.
+   */
+  sendCallPermissionRequest(input: { to: string; body: string }) {
+    return this.send({
+      to: input.to,
+      type: 'interactive',
+      interactive: {
+        type: 'call_permission_request',
+        body: { text: input.body.slice(0, 1024) },
+        action: { name: 'call_permission_request' },
+      },
+    });
+  }
+
+  /** Current call permission for a user; the source of truth before dialing. */
+  async getCallPermission(waId: string): Promise<CallPermissionState> {
+    const res = await this.request<GraphCallPermissionsResponse>(
+      `/${this.version}/${this.phoneNumberId}/call_permissions?user_wa_id=${encodeURIComponent(waId)}`,
+    );
+    const exp = res.permission?.expiration_time;
+    return {
+      status: res.permission?.status ?? 'unknown',
+      expiresAt: exp ? new Date(exp * 1000) : null,
+      canStartCall:
+        res.actions?.find((a) => a.action_name === 'start_call')?.can_perform_action === true,
+    };
   }
 
   sendTemplate(input: {

@@ -24,7 +24,8 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:studio": "drizzle-kit studio",
     "checkin:once": "tsx scripts/checkin-once.ts",
-    "founder:invite": "tsx scripts/invite-founder.ts"
+    "founder:invite": "tsx scripts/invite-founder.ts",
+    "sip:create-trunk": "tsx scripts/create-sip-trunk.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
