@@ -10,7 +10,8 @@ import { and, asc, eq, inArray, isNull, ne } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { mediaAssets, waMessages } from '../db/schema/index.js';
 import { env } from '../env.js';
-import { listIdeas } from '../content/repository.js';
+import { planWindow } from '../content/plan.js';
+import { listIdeas, listPlannedIdeas } from '../content/repository.js';
 import { getBrandProfile, getFounder, listMemories } from '../founders/repository.js';
 import { errMsg, logger } from '../logger.js';
 import { enqueueAgentTurn } from '../queues/index.js';
@@ -254,6 +255,7 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
     brand,
     memories,
     ideas,
+    plan,
     openJobs,
     { conversation, previousSummary },
     styleStats,
@@ -262,6 +264,10 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
     getBrandProfile(founderId),
     listMemories(founderId),
     listIdeas(founderId, { limit: 15 }),
+    listPlannedIdeas(founderId, {
+      ...planWindow(new Date(), founder.timezone),
+      includeOverdue: true,
+    }),
     listOpenVideoJobs(founderId),
     getActiveConversation(founderId),
     styleExampleStats(founderId),
@@ -282,6 +288,7 @@ async function runAgentTurnInner(founderId: string, released: string[]): Promise
         brand,
         memories,
         ideas,
+        plan,
         openJobs,
         styleStats,
         previousSummary: history.length === 0 ? previousSummary : null,

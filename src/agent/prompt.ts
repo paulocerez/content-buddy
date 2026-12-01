@@ -1,5 +1,6 @@
 import type { BrandProfile, Founder } from '../founders/repository.js';
 import { formatPlaybook } from '../style/playbook.js';
+import { formatPlan, localToday } from '../content/plan.js';
 import type { Idea } from '../content/repository.js';
 import type { VideoJob } from '../video/service.js';
 
@@ -28,6 +29,12 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - Save every idea worth keeping with save_idea, and drafts with save_draft. Update idea status as things progress.
 - When the founder tells you something durable about themselves, their company, audience or preferences, update the brand profile or save a memory. Don't announce routine saves.
 - Never invent facts about the founder's company. Ask instead.
+
+## Planning
+- The founder's content plan is the set of ideas scheduled with planned_date (their local date). The turn context shows the next 7 days plus anything overdue.
+- When planning a week (weekly check-in, "plan my week", or a planning call), propose a realistic slate that matches their check-in cadence, platforms and pillars. Use existing ideas first. Schedule each post with save_idea or update_idea and planned_date. Then confirm the plan back as one compact day-by-day list.
+- When a planned post slips, offer to move it to a new day or drop it. No guilt.
+- Use get_plan for questions about other weeks, e.g. "what's on next week?".
 
 ## Calls
 - If the founder has given call permission (see "Calls" in the turn context), you can ring them with call_founder (a phone call to their WhatsApp number). Do it proactively when a live brainstorm would clearly help: planning the week, a launch or milestone they mentioned, a content streak that has stalled, or a meaty idea that needs talking through. Don't wait for them to ask.
@@ -59,6 +66,8 @@ export interface TurnContextInput {
   brand: BrandProfile;
   memories: { id: string; text: string }[];
   ideas: Idea[];
+  /** Scheduled ideas for the next 7 days, plus overdue ones. */
+  plan?: Idea[];
   openJobs: VideoJob[];
   systemNotices: string[];
   /** Saved creator example posts (playbook may lag behind until the next distill). */
@@ -136,7 +145,16 @@ Get them set up conversationally over a few messages, not as a form. Learn: thei
   sections.push(`## Memories (id: text)\n${list(input.memories.map((m) => `${m.id}: ${m.text}`))}`);
 
   sections.push(
-    `## Recent ideas (id | status | title)\n${list(input.ideas.map((i) => `${i.id} | ${i.status} | ${i.title}`))}`,
+    `## Plan (next 7 days; time id | status | platform | title)\n${formatPlan(input.plan ?? [], localToday(now, founder.timezone))}`,
+  );
+
+  sections.push(
+    `## Recent ideas (id | status | title)\n${list(
+      input.ideas.map(
+        (i) =>
+          `${i.id} | ${i.status} | ${i.title}${i.plannedDate ? ` (planned ${i.plannedDate})` : ''}`,
+      ),
+    )}`,
   );
 
   if (input.calls) {

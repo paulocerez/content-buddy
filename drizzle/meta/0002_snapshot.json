@@ -1,5 +1,5 @@
 {
-  "id": "e19f3ace-3b61-4697-a362-94a5b3f64f05",
+  "id": "8ab6498c-f48b-493d-a873-6734d6d592a1",
   "prevId": "f8b7651a-014a-43d8-8c5c-699d666c713f",
   "version": "7",
   "dialect": "postgresql",
@@ -309,32 +309,6 @@
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "call_permission_until": {
-          "name": "call_permission_until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "call_permission_permanent": {
-          "name": "call_permission_permanent",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "call_permission_declined_at": {
-          "name": "call_permission_declined_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "missed_call_streak": {
-          "name": "missed_call_streak",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
         },
         "onboarded_at": {
           "name": "onboarded_at",
@@ -817,6 +791,18 @@
           "primaryKey": false,
           "notNull": false
         },
+        "planned_date": {
+          "name": "planned_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "planned_time": {
+          "name": "planned_time",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -844,6 +830,27 @@
             },
             {
               "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "content_ideas_founder_id_planned_date_index": {
+          "name": "content_ideas_founder_id_planned_date_index",
+          "columns": [
+            {
+              "expression": "founder_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "planned_date",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -1301,167 +1308,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.scheduled_calls": {
-      "name": "scheduled_calls",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "founder_id": {
-          "name": "founder_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "due_at": {
-          "name": "due_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "topic": {
-          "name": "topic",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "scheduled_call_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pending'"
-        },
-        "outcome": {
-          "name": "outcome",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "voice_session_id": {
-          "name": "voice_session_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "whatsapp_call_id": {
-          "name": "whatsapp_call_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "dialed_at": {
-          "name": "dialed_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "answered_at": {
-          "name": "answered_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "scheduled_calls_founder_id_due_at_index": {
-          "name": "scheduled_calls_founder_id_due_at_index",
-          "columns": [
-            {
-              "expression": "founder_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "due_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "scheduled_calls_status_due_at_index": {
-          "name": "scheduled_calls_status_due_at_index",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "due_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "scheduled_calls_founder_id_founders_id_fk": {
-          "name": "scheduled_calls_founder_id_founders_id_fk",
-          "tableFrom": "scheduled_calls",
-          "tableTo": "founders",
-          "columnsFrom": [
-            "founder_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "scheduled_calls_voice_session_id_voice_sessions_id_fk": {
-          "name": "scheduled_calls_voice_session_id_voice_sessions_id_fk",
-          "tableFrom": "scheduled_calls",
-          "tableTo": "voice_sessions",
-          "columnsFrom": [
-            "voice_session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "scheduled_calls_whatsappCallId_unique": {
-          "name": "scheduled_calls_whatsappCallId_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "whatsapp_call_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.voice_sessions": {
       "name": "voice_sessions",
       "schema": "",
@@ -1496,13 +1342,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "via": {
-          "name": "via",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'link'"
         },
         "expires_at": {
           "name": "expires_at",
@@ -1994,18 +1833,6 @@
       "values": [
         "daily",
         "weekly"
-      ]
-    },
-    "public.scheduled_call_status": {
-      "name": "scheduled_call_status",
-      "schema": "public",
-      "values": [
-        "pending",
-        "dialing",
-        "answered",
-        "missed",
-        "skipped",
-        "cancelled"
       ]
     },
     "public.agent_role": {
