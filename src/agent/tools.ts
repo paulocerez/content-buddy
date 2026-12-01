@@ -17,7 +17,8 @@ import {
   updateFounder,
   type Founder,
 } from '../founders/repository.js';
-import { formatPlan, localToday, planWindow } from '../content/plan.js';
+import { buildPlanRows, planTableText } from '../content/plan-table.js';
+import { addDays, formatPlan, localToday, planWindow } from '../content/plan.js';
 import { enqueueStyleDistill } from '../queues/index.js';
 import { fetchLinkedInPost } from '../style/fetch-post.js';
 import {
@@ -367,6 +368,33 @@ export function buildTools(ctx: ToolContext) {
           includeOverdue: from <= today,
         });
         return `Plan ${from} to ${to} (today is ${today}):\n${formatPlan(ideas, today, from)}`;
+      },
+    }),
+
+    betaZodTool({
+      name: 'send_plan_table',
+      description:
+        'Send the founder their content plan as a plain-text table (keyboard characters, monospaced): one block per day in date order, empty days included, late posts on top. Use when they ask for an overview, table or calendar of the plan, or after planning a week. Defaults to the next 7 days, max 14. Delivers the message itself.',
+      inputSchema: z.object({
+        from: LOCAL_DATE.optional(),
+        to: LOCAL_DATE.optional().describe('inclusive; at most 13 days after from'),
+        caption: z.string().optional().describe('short line sent above the table'),
+      }),
+      run: async (i) => {
+        const today = localToday(new Date(), ctx.founder.timezone);
+        const from = i.from ?? today;
+        let to = i.to ?? addDays(from, 6);
+        if (to < from) return 'Invalid range: "to" is before "from".';
+        if (to > addDays(from, 13)) to = addDays(from, 13);
+        const ideas = await listPlannedIdeas(founderId, { from, to, includeOverdue: true });
+        const message = (end: string) =>
+          `${i.caption ? `${i.caption}\n` : ''}\`\`\`\n${planTableText(buildPlanRows(ideas, { from, to: end }, today))}\n\`\`\``;
+        // Stay under WhatsApp's 4096-char text limit by dropping days off the end.
+        let text = message(to);
+        while (text.length > 4000 && to > from) text = message((to = addDays(to, -1)));
+        await sendText(ctx.founder, text, { sentBy: 'agent' });
+        ctx.delivered = true;
+        return `Plan table sent (${from} to ${to}). The founder saw:\n${text}`;
       },
     }),
 
