@@ -15,6 +15,13 @@
       "when": 1795980630574,
       "tag": "0001_style_examples",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796139338749,
+      "tag": "0002_content_plan",
+      "breakpoints": true
     }
   ]
 }

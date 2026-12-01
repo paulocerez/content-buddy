@@ -1,4 +1,4 @@
-import { index, integer, pgEnum, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { date, index, integer, pgEnum, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id, updatedAt } from './common.js';
 import { founders } from './founders.js';
 
@@ -29,10 +29,14 @@ export const contentIdeas = pgTable(
     status: ideaStatus().notNull().default('idea'),
     source: ideaSource().notNull().default('chat'),
     notes: text(),
+    /** Local date (YYYY-MM-DD in founder tz) the post is planned for. */
+    plannedDate: date({ mode: 'string' }),
+    /** Optional local time (HH:MM) for the planned post. */
+    plannedTime: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index().on(t.founderId, t.status)],
+  (t) => [index().on(t.founderId, t.status), index().on(t.founderId, t.plannedDate)],
 );
 
 export const contentDrafts = pgTable(

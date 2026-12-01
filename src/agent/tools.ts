@@ -6,6 +6,7 @@ import {
   listDrafts,
   listIdeas,
   listMedia,
+  listPlannedIdeas,
   saveDraft,
   updateIdea,
 } from '../content/repository.js';
@@ -16,6 +17,7 @@ import {
   updateFounder,
   type Founder,
 } from '../founders/repository.js';
+import { formatPlan, localToday, planWindow } from '../content/plan.js';
 import { enqueueStyleDistill } from '../queues/index.js';
 import { fetchLinkedInPost } from '../style/fetch-post.js';
 import {
@@ -38,6 +40,15 @@ export interface ToolContext {
 }
 
 const json = (v: unknown) => JSON.stringify(v);
+
+const LOCAL_DATE = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .describe('local date in the founder’s timezone, YYYY-MM-DD');
+const LOCAL_TIME = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+  .describe('local time, HH:MM (24h)');
 
 const IDEA_STATUSES = [
   'idea',
@@ -254,10 +265,20 @@ export function buildTools(ctx: ToolContext) {
         platform: z.string().optional(),
         pillar: z.string().optional(),
         notes: z.string().optional(),
+        planned_date: LOCAL_DATE.optional().describe(
+          'schedule the post for this local date (YYYY-MM-DD)',
+        ),
+        planned_time: LOCAL_TIME.optional(),
       }),
-      run: async (i) => {
-        const idea = await createIdea({ founderId, ...i, source: 'chat' });
-        return json({ id: idea.id, status: idea.status });
+      run: async ({ planned_date, planned_time, ...i }) => {
+        const idea = await createIdea({
+          founderId,
+          ...i,
+          plannedDate: planned_date ?? null,
+          plannedTime: planned_date ? (planned_time ?? null) : null,
+          source: 'chat',
+        });
+        return json({ id: idea.id, status: idea.status, planned_date: idea.plannedDate });
       },
     }),
 
@@ -278,13 +299,16 @@ export function buildTools(ctx: ToolContext) {
             angle: x.angle,
             format: x.format,
             platform: x.platform,
+            planned_date: x.plannedDate,
+            planned_time: x.plannedTime,
           })),
         ),
     }),
 
     betaZodTool({
       name: 'update_idea',
-      description: 'Update an idea (status, wording, notes). Mark posted ideas as "posted".',
+      description:
+        'Update an idea (status, wording, notes, schedule). Mark posted ideas as "posted". Set planned_date to null to unschedule.',
       inputSchema: z.object({
         idea_id: z.string(),
         status: z.enum(IDEA_STATUSES).optional(),
@@ -292,9 +316,43 @@ export function buildTools(ctx: ToolContext) {
         hook: z.string().optional(),
         angle: z.string().optional(),
         notes: z.string().optional(),
+        platform: z.string().optional(),
+        format: z.string().optional(),
+        planned_date: LOCAL_DATE.nullable().optional(),
+        planned_time: LOCAL_TIME.nullable().optional(),
       }),
-      run: async ({ idea_id, ...patch }) =>
-        (await updateIdea(founderId, idea_id, patch)) ? 'Updated.' : 'Idea not found.',
+      run: async ({ idea_id, planned_date, planned_time, ...patch }) => {
+        const schedule: { plannedDate?: string | null; plannedTime?: string | null } = {};
+        if (planned_date !== undefined) schedule.plannedDate = planned_date;
+        if (planned_time !== undefined) schedule.plannedTime = planned_time;
+        if (planned_date === null) schedule.plannedTime = null;
+        return (await updateIdea(founderId, idea_id, { ...patch, ...schedule }))
+          ? 'Updated.'
+          : 'Idea not found.';
+      },
+    }),
+
+    betaZodTool({
+      name: 'get_plan',
+      description:
+        'Show the content plan: scheduled ideas grouped by day, plus overdue ones that were never posted. Defaults to the next 7 days.',
+      inputSchema: z.object({
+        from: LOCAL_DATE.optional(),
+        to: LOCAL_DATE.optional(),
+      }),
+      run: async (i) => {
+        const now = new Date();
+        const window = planWindow(now, ctx.founder.timezone);
+        const from = i.from ?? window.from;
+        const to = i.to ?? (i.from ? from : window.to);
+        const today = localToday(now, ctx.founder.timezone);
+        const ideas = await listPlannedIdeas(founderId, {
+          from,
+          to,
+          includeOverdue: from <= today,
+        });
+        return `Plan ${from} to ${to} (today is ${today}):\n${formatPlan(ideas, today, from)}`;
+      },
     }),
 
     betaZodTool({

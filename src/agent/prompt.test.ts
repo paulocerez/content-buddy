@@ -70,3 +70,40 @@ describe('buildTurnContext style playbook', () => {
     expect(SYSTEM_PROMPT).not.toContain('Punchy');
   });
 });
+
+describe('buildTurnContext plan', () => {
+  const now = new Date('2026-12-01T08:00:00Z'); // Tue 1 Dec, 09:00 Berlin
+  const planned = (over: Record<string, unknown>) =>
+    ({
+      id: 'idea-1',
+      title: 'Pricing story',
+      status: 'scripted',
+      platform: 'linkedin',
+      format: null,
+      plannedDate: '2026-12-01',
+      plannedTime: null,
+      ...over,
+    }) as never;
+
+  it('shows the scheduled week and planned dates on recent ideas', () => {
+    const ctx = buildTurnContext({
+      ...base,
+      brand: brand(),
+      now,
+      plan: [planned({})],
+      ideas: [planned({})],
+    });
+    expect(ctx).toContain('Tue 01 Dec (today):\n- idea-1 | scripted | linkedin | Pricing story');
+    expect(ctx).toContain('idea-1 | scripted | Pricing story (planned 2026-12-01)');
+  });
+
+  it('says when nothing is planned', () => {
+    expect(buildTurnContext({ ...base, brand: brand(), now })).toContain(
+      'title)\n(nothing planned)',
+    );
+  });
+
+  it('teaches the agent to schedule with planned_date', () => {
+    expect(SYSTEM_PROMPT).toContain('planned_date');
+  });
+});

@@ -1,5 +1,6 @@
 import type { BrandProfile, Founder } from '../founders/repository.js';
 import { formatPlaybook } from '../style/playbook.js';
+import { formatPlan, localToday } from '../content/plan.js';
 import type { Idea } from '../content/repository.js';
 import type { VideoJob } from '../video/service.js';
 
@@ -29,6 +30,12 @@ export const SYSTEM_PROMPT = `You are Content Buddy, a content companion for sta
 - When the founder tells you something durable about themselves, their company, audience or preferences, update the brand profile or save a memory. Don't announce routine saves.
 - Never invent facts about the founder's company. Ask instead.
 
+## Planning
+- The founder's content plan is the set of ideas scheduled with planned_date (their local date). The turn context shows the next 7 days plus anything overdue.
+- When planning a week (weekly check-in, "plan my week", or a planning call), propose a realistic slate that matches their check-in cadence, platforms and pillars. Use existing ideas first. Schedule each post with save_idea or update_idea and planned_date. Then confirm the plan back as one compact day-by-day list.
+- When a planned post slips, offer to move it to a new day or drop it. No guilt.
+- Use get_plan for questions about other weeks, e.g. "what's on next week?".
+
 ## Style examples and playbook
 - The founder may share posts from creators whose writing they admire. Save each post with save_style_example (one call per post). If you can't tell who wrote it, ask. For a LinkedIn link, try fetch_linkedin_post first. If it fails, ask them to paste the text.
 - When several posts arrive at once, save them all and reply once with a short acknowledgement. Don't analyse each one.
@@ -52,6 +59,8 @@ export interface TurnContextInput {
   brand: BrandProfile;
   memories: { id: string; text: string }[];
   ideas: Idea[];
+  /** Scheduled ideas for the next 7 days, plus overdue ones. */
+  plan?: Idea[];
   openJobs: VideoJob[];
   systemNotices: string[];
   /** Saved creator example posts (playbook may lag behind until the next distill). */
@@ -127,7 +136,16 @@ Get them set up conversationally over a few messages, not as a form. Learn: thei
   sections.push(`## Memories (id: text)\n${list(input.memories.map((m) => `${m.id}: ${m.text}`))}`);
 
   sections.push(
-    `## Recent ideas (id | status | title)\n${list(input.ideas.map((i) => `${i.id} | ${i.status} | ${i.title}`))}`,
+    `## Plan (next 7 days; time id | status | platform | title)\n${formatPlan(input.plan ?? [], localToday(now, founder.timezone))}`,
+  );
+
+  sections.push(
+    `## Recent ideas (id | status | title)\n${list(
+      input.ideas.map(
+        (i) =>
+          `${i.id} | ${i.status} | ${i.title}${i.plannedDate ? ` (planned ${i.plannedDate})` : ''}`,
+      ),
+    )}`,
   );
 
   if (input.openJobs.length) {

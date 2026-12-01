@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, ne, notInArray, or } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { contentDrafts, contentIdeas, mediaAssets } from '../db/schema/index.js';
 
@@ -24,6 +24,36 @@ export async function listIdeas(
     .where(where)
     .orderBy(desc(contentIdeas.updatedAt))
     .limit(opts.limit ?? 20);
+}
+
+/**
+ * Ideas planned within [from, to] (local dates), ordered by date and time.
+ * With includeOverdue, also earlier-dated ideas that were never posted.
+ */
+export async function listPlannedIdeas(
+  founderId: string,
+  opts: { from: string; to: string; includeOverdue?: boolean },
+): Promise<Idea[]> {
+  const inRange = and(
+    gte(contentIdeas.plannedDate, opts.from),
+    lte(contentIdeas.plannedDate, opts.to),
+    ne(contentIdeas.status, 'dropped'),
+  );
+  const overdue = and(
+    lt(contentIdeas.plannedDate, opts.from),
+    notInArray(contentIdeas.status, ['posted', 'dropped']),
+  );
+  return db
+    .select()
+    .from(contentIdeas)
+    .where(
+      and(
+        eq(contentIdeas.founderId, founderId),
+        opts.includeOverdue ? or(inRange, overdue) : inRange,
+      ),
+    )
+    .orderBy(asc(contentIdeas.plannedDate), asc(contentIdeas.plannedTime))
+    .limit(60);
 }
 
 export async function getIdea(founderId: string, ideaId: string): Promise<Idea | undefined> {
