@@ -37,6 +37,15 @@ describe('isCallHour', () => {
 });
 
 describe('callBlock', () => {
+  it('lets a call the founder asked for through, at any hour, without permission', () => {
+    const asked = { ...ok, requested: true };
+    const late = new Date('2026-12-02T23:41:00Z'); // 00:41 Berlin
+    const noPermission = { ...founder, callPermissionUntil: null, missedCallStreak: 5 };
+    expect(callBlock(noPermission, late, { ...asked, callsLast24h: 9 })).toBeNull();
+    expect(callBlock(noPermission, late, { ...asked, enabled: false })).toBe('calling_disabled');
+    expect(callBlock({ ...founder, status: 'paused' }, late, asked)).toBe('founder_inactive');
+  });
+
   it('allows a call when everything lines up', () => {
     expect(callBlock(founder, at, ok)).toBeNull();
   });

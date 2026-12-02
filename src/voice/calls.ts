@@ -84,10 +84,16 @@ export async function scheduleCall(input: {
   founderId: string;
   dueAt: Date;
   topic?: string | null;
+  requested?: boolean;
 }): Promise<ScheduledCall> {
   const [row] = await db
     .insert(scheduledCalls)
-    .values({ founderId: input.founderId, dueAt: input.dueAt, topic: input.topic ?? null })
+    .values({
+      founderId: input.founderId,
+      dueAt: input.dueAt,
+      topic: input.topic ?? null,
+      requested: input.requested ?? false,
+    })
     .returning();
   await enqueue(
     QUEUE.voiceDial,
@@ -152,6 +158,7 @@ export async function dialScheduledCall(id: string): Promise<void> {
   let block: CallBlock | 'meta_denied' | 'voice_unavailable' | null = callBlock(founder, now, {
     enabled: env.CALLING_ENABLED,
     callsLast24h: await callsInLast24h(founder.id, now),
+    requested: call.requested,
   });
 
   if (!block && env.CALL_CHANNEL === 'whatsapp' && liveMeta()) {

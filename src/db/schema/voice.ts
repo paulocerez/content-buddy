@@ -1,4 +1,4 @@
-import { index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, index, jsonb, pgEnum, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, id } from './common.js';
 import { founders } from './founders.js';
 
@@ -50,6 +50,8 @@ export const scheduledCalls = pgTable(
       .references(() => founders.id, { onDelete: 'cascade' }),
     dueAt: timestamp({ withTimezone: true }).notNull(),
     topic: text(),
+    /** The founder asked for this call (skips permission / quiet-hours / cap guardrails). */
+    requested: boolean().notNull().default(false),
     status: scheduledCallStatus().notNull().default('pending'),
     /** Why it was skipped or missed (guardrail / SIP status), for debugging and the agent. */
     outcome: text(),
