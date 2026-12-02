@@ -44,10 +44,16 @@ export function isCallHour(timeZone: string, at: Date): boolean {
 export function callBlock(
   f: GuardFounder,
   at: Date,
-  opts: { enabled: boolean; callsLast24h: number },
+  opts: {
+    enabled: boolean;
+    callsLast24h: number;
+    /** The founder explicitly asked for this call: that is consent, and their timing wins. */
+    requested?: boolean;
+  },
 ): CallBlock | null {
   if (!opts.enabled) return 'calling_disabled';
   if (f.status === 'paused' || f.status === 'invited') return 'founder_inactive';
+  if (opts.requested) return null;
   if (!hasCallPermission(f, at)) return 'no_permission';
   if (f.missedCallStreak >= MAX_MISSED_STREAK) return 'too_many_missed';
   if (!isCallHour(f.timezone, at)) return 'quiet_hours';
@@ -56,8 +62,7 @@ export function callBlock(
 }
 
 export const CALL_BLOCK_HINT: Record<CallBlock, string> = {
-  calling_disabled:
-    'WhatsApp calling is not enabled. Use start_ideation_call to send a link instead.',
+  calling_disabled: 'Calling is not enabled. Use start_ideation_call to send a link instead.',
   founder_inactive: 'The founder is not active.',
   no_permission:
     'No call permission from the founder. Ask with request_call_permission (once, inside an active chat), or send a link with start_ideation_call.',

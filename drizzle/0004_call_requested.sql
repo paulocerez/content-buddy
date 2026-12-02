@@ -1,0 +1,1 @@
+ALTER TABLE "scheduled_calls" ADD COLUMN "requested" boolean DEFAULT false NOT NULL;

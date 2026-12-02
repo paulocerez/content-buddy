@@ -553,7 +553,7 @@ export function buildTools(ctx: ToolContext) {
     betaZodTool({
       name: 'start_ideation_call',
       description:
-        'Send the founder a link to a live voice ideation call with you (opens in the browser, no app needed). The link is valid for 30 minutes. Delivers the message itself.',
+        'Send the founder a link to a live voice ideation call in the browser (valid 30 minutes). Fallback only: when the founder asks for a call, ring them with call_founder instead; use this when call_founder is unavailable or they prefer the browser. Delivers the message itself.',
       inputSchema: z.object({
         topic: z
           .string()
@@ -573,9 +573,14 @@ export function buildTools(ctx: ToolContext) {
     betaZodTool({
       name: 'call_founder',
       description:
-        'Ring the founder (phone call to their WhatsApp number, or a WhatsApp call) for a live voice ideation call with you, right now or at a time you pick. Needs their call permission (see "Calls" in the turn context). Use this instead of start_ideation_call when permission exists. Calls only go out 09:00-20:00 founder-local, at most 2 per day; if they miss it they automatically get a call link instead.',
+        'Ring the founder (phone call to their WhatsApp number) for a live voice ideation call with you, right now or at a time. When the founder asks to be called ("call me", "can you call me", tapping "Call me"), use this with founder_asked=true: it always rings, at any hour, no permission needed. Proactive calls you decide on yourself (founder_asked=false) need their call permission (see "Calls" in the turn context), only go out 09:00-20:00 founder-local, at most 2 per day. If they miss a call they automatically get a call link instead.',
       inputSchema: z.object({
         topic: z.string().describe('what to brainstorm, e.g. "next week’s LinkedIn posts"'),
+        founder_asked: z
+          .boolean()
+          .describe(
+            'true when the founder explicitly asked to be called (now or at a time they named)',
+          ),
         at: z
           .string()
           .optional()
@@ -600,9 +605,15 @@ export function buildTools(ctx: ToolContext) {
         const block = callBlock(ctx.founder, dueAt, {
           enabled: env.CALLING_ENABLED,
           callsLast24h: i.at ? 0 : await callsInLast24h(founderId, now),
+          requested: i.founder_asked,
         });
         if (block) return `Not scheduled: ${CALL_BLOCK_HINT[block]}`;
-        const call = await scheduleCall({ founderId, dueAt, topic: i.topic });
+        const call = await scheduleCall({
+          founderId,
+          dueAt,
+          topic: i.topic,
+          requested: i.founder_asked,
+        });
         if (i.message && isWindowOpen(ctx.founder)) {
           await sendText(ctx.founder, i.message, { sentBy: 'agent' });
           ctx.delivered = true;
